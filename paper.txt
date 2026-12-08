@@ -1,0 +1,1840 @@
+AIRR.SCIENCE · ARR-2026-3NE8S0F70089P8PF v2 [Mathematical Physics] 8 Dec 2026
+
+The Reconstructed Theory Has One Mass:
+Self-Contained Strip Osterwalder–Schrader
+Reconstruction,
+Maximal Abelian Bulk Dissipation, Birkhoff–Hilbert
+Tensorial Obstruction,
+and Uniform Dobrushin Transfer Gap for Finite
+Anisotropic Ising Strips
+Lluis Eriksson
+Independent Researcher, Östersund, Sweden
+editor@airr.science
+
+8 December 2026
+
+(ARR-2026-3NE8S0F70089P8PF, Version 2)
+
+Abstract
+We present a completely self-contained mathematical proof, a standalone zero-Mathlib
+Lean 4.36.0 algebraic formalization (35 audited theorems), and an AST-audited zero-float exact rational/symbolic Python/SymPy verification suite (7/7 pytest -W error) establishing
+a volume-uniform Osterwalder–Schrader (OS) transfer gap for anisotropic two-dimensional
+Z2 Ising models on open rectangular strips {0, . . . , L} × {0, . . . , M }. This Version 2 upgrade
+of ARR-2026-3NE8S0F70089P8PF replaces Version 1’s summary of unprinted external repositories with complete proofs and four distinct, self-contained theorem packages: (i) Exact
+Walsh–Hadamard spectral diagonalization of the product bond kernel Kβ,L , proving inductively for every spatial width L ≥ 0 that Kβ,L ⪰ 0 if and only if β ≥ 0, with an explicit all-L
+single-spin negative eigenstate witness u− (σ) = σ0 evaluating to 4L+1 (cosh β)L sinh β < 0
+at every β < 0; (ii) Full-strip multi-step Gibbs reflection positivity and constructive quotient
+identification, proving directly on the (2N + 1)- and (2N + 2)-slice strip Gibbs measures that
+site reflection positivity holds for all β, γ ∈ R, bond reflection positivity holds if and only if
+β ≥ 0, the OS null space equals ker(CL,N ) for the explicit half-path boundary-collapse oper+
+∼ FΣL , and
+ator CL,N , a constructive right-inverse section EL,N yields FΩL,N / ker(CL,N ) =
+OS
+the uniquely forced OS transfer operator TL = Kβ,L Dwγ,L is intertwined isometrically via
+QL = D√wγ,L with SL = D√wγ,L Kβ,L D√wγ,L across all multi-step powers; (iii) Complete algebraic proof of the Birkhoff–Hilbert projective-diameter tensorial wall (upgrading Version 1’s
+L ≤ 8 numerical check to a universal theorem), proving that for every L ≥ 0, every β ∈ R,
+and every strictly positive spatial weight w : ΣL → (0, ∞), diagonal congruence preserves all
+cross-ratios identically, ∆(SL ) = ∆(Kβ,L ) = 4|β|(L + 1) (attained explicitly by the antipodal
+quadruple), κL = tanh(|β|(L + 1)), and 1 − κL ≤ (1 + |β|(L + 1))−1 → 0, rigorously ruling out
+any standard-cone Birkhoff route to a volume-uniform gap; and (iv) A self-contained finitevolume Lyapunov–Dobrushin strip contraction proof inside 2 tanh |β| + 2 tanh |γ| ≤ α < 1
+2 tanh |β|
+yielding ∥T̂L − |Ω̂L ⟩⟨Ω̂L |∥op ≤ ρ− (β, γ) ≤ r∗ (β, γ) := 1−2
+tanh |γ| ≤ α < 1 uniformly in L ≥ 0,
+paired with a proof that the slice multiplication algebra AL is maximal abelian (A′L = AL )
+and that bulk dissipation gives factor-2-free complex boundary-vector connected correlation
+decay |⟨z, T̂Ln z⟩ − |⟨Ω̂L , z⟩|2 | ≤ ∥z∥2 r∗n for every n ∈ N. We explicitly delineate the exact
+formalization boundary between the zero-Mathlib Lean 4.36.0 ordered-field theorems (printed
+verbatim in Appendix A) and the real-analysis steps proved on paper and cross-checked in
+exact rational/Sturm-interval arithmetic, and explicitly disclaim infinite-volume operators,
+continuum limits, Wightman reconstructions, and Yang–Mills mass-gap claims.
+
+1
+
+Keywords: Osterwalder–Schrader reconstruction; Ising strip transfer matrix; reflection positivity; Walsh–Hadamard factorization; Dobrushin uniqueness; Birkhoff–Hilbert projective metric;
+maximal abelian commutant; Lean 4 formal verification.
+Artifact Repository:
+https://github.com/lluiseriksson/ising-strip-os-gap-v2
+(MIT license, tag v1.0.0).
+
+1
+
+Introduction, Context, and Formalization Boundary
+
+In Euclidean lattice field theory and statistical mechanics, Osterwalder–Schrader (OS) reconstruction [11, 12, 13] and Dobrushin high-temperature uniqueness [3, 14, 9] operate in
+structurally different frameworks. Reflection positivity is a quadratic positivity property of a
+reflected Euclidean Gibbs measure that constructs a physical Hilbert space as a quotient by
+null observables together with a positive self-adjoint transfer operator. Dobrushin comparison
+is a single-site conditional oscillation estimate that yields exponential decay of measure-level
+covariances. Composing the two in a concrete interacting lattice family requires showing that:
+(1) the reflected Gibbs measure itself is reflection positive without postulating positivity; (2) the
+OS null space and physical quotient are identified explicitly without hidden degeneracies; (3) the
+operator forced by the site and bond reflection forms is intertwined with the symmetrised
+transfer matrix; and (4) a single positive mass lower bound m > 0 chosen before the spatial strip
+width L ∈ N controls the projected operator norm ∥T̂L − |Ω̂L ⟩⟨Ω̂L |∥op ≤ e−m for every L ≥ 0.
+
+1.1
+
+Resolution of Version 1 Deficiencies and Distinction from Companion
+Work
+
+Version 1 of ARR-2026-3NE8S0F70089P8PF summarized a Lean 4.29/Mathlib composition housed
+in unprinted external repositories, treated the Birkhoff projective-diameter obstruction only via
+finite-L numerical checks (L = 2, . . . , 8), omitted the complete analytical proof of the Dobrushin
+uniform gap, left the complex-observable decay corollary unproved, and did not print its Lean
+theorem signatures. This Version 2 manuscript is completely self-contained: every theorem is
+proved in full in the text, backed by a standalone zero-Mathlib Lean 4.36.0 development (35
+audited theorems) and a zero-float exact rational/symbolic Python/SymPy suite (7/7 pytest
+-W error).
+It is also important to clarify the relation to our companion AIRR.SCIENCE papers. The
+companion record ARR-2026-1PEAQQ7JWA8X19W4 (v2) [8] focuses on the single-slice transfer
+operator, odd-N entrywise positive-cone denominator floors for normalized Gibbs expectations,
+Doob h-transform Markov susceptibility ceilings, and the doubly-extended slab bulk limit
+(M1 , M2 → ∞). Other companion records study local lattice-gauge thermodynamic limits via
+Kotecký–Preiss cluster expansions [6], abstract degenerate GNS quotients [7], and spectral
+congruence rigidity [5]. By contrast, the present paper stands on four distinct pillars specific to
+the open rectangular Ising strip:
+1. Inductive all-L Walsh–Hadamard diagonalization of Kβ,L (Section 2): proving β ≥
+0 ⇐⇒ Kβ,L ⪰ 0 across all 2L+1 characters with an exact closed-form negative witness
+4L+1 (cosh β)L sinh β < 0 for every L ≥ 0 and β < 0;
+2. Multi-step rectangular-strip Gibbs reflection positivity and constructive rightinverse quotient section (Section 3): distinguishing site reflection positivity (unconditional
+for all β, γ ∈ R) from bond reflection positivity ( ⇐⇒ β ≥ 0) directly on the full (2N + 1)and (2N + 2)-slice strip sums, constructing an explicit section EL,N with CL,N ◦ EL,N = id,
+and proving exact multi-step intertwining QL (TLOS )n = SLn QL ;
+3. Complete universal proof of the Birkhoff–Hilbert projective-diameter tensorial
+wall (Section 4): proving for all L ≥ 0, all β ∈ R, and arbitrary strictly positive weights
+2
+
+w > 0 that ∆(SL ) = ∆(Kβ,L ) = 4|β|(L + 1) and κL = tanh(|β|(L + 1)) → 1, with an exact
+c
+algebraic no-go threshold L + 1 > |β|(1−c)
+;
+4. Elementary Lyapunov–Dobrushin finite-slab contraction, maximal abelian commutant, and factor-2-free complex decay (Sections 5–6): a completely elementary,
+coupling-free Lyapunov proof of ∥T̂L − PΩ̂L ∥op ≤ ρ− (β, γ) ≤ r∗ (β, γ) ≤ α < 1, combined with
+A′L = AL and exact real/complex connected correlation decay without a factor-of-2 loss.
+Remark 1.1 (Exact Formalization Boundary and Scope Disclaimers). To prevent any overstatement of mechanization, we separate every step into two strictly audited layers (summarized
+in Table 3 and Appendix A):
+• [Lean 4.36.0 — Zero Mathlib]: All 35 finite-dimensional, inductive, and linearly-orderedfield theorems across IsingStripCore.lean and IsingStripOS.lean (Walsh–Hadamard expansion
+for all L ∈ N, β ≥ 0 positivity and β < 0 negative witness, full-strip site/bond factorization,
+null-space equivalence, right-inverse section, unique forced TLOS , isometric QL -intertwining
+for all n ∈ N, cross-ratio congruence invariance, spin cross-difference bound ≤ 4(L + 1) and
+antipodal attainment, Birkhoff algebraic no-go theorem, maximal abelian commutant A′L =
+AL , bulk invariance, real/complex/off-diagonal connected decay for all n ∈ N, Dobrushin tanh2)
+addition contraction |b|(1−a
+≤ |b|, sharp rate r∗ ≤ α, and rational non-vacuity witnesses).
+1−a2 b2
+Every Lean theorem compiles with -DwarningAsError=true, zero sorry, zero native_decide, and
+axioms strictly within [propext,Classical.choice,Quot.sound].
+• [Paper Proof + Exact Zero-Float SymPy/Q]: Real-analysis steps requiring transcendental functions (exp, cosh, sinh, tanh, log) and completeness of R (Perron–Frobenius existence
+of (λL , Ω̂L ), finite-state Glauber convergence Πssweep G → E[G | X0 ], M → ∞ slab convergence
+at fixed L, and 2k-th root spectral radius extraction) are proved completely on paper in Section 5 and cross-checked with zero floating-point operations at exact rational/Sturm-isolated
+benchmarks (L = 0, 1, 2, 3) in src/exact_verify.py.
+Explicit Non-Claims: All results concern finite open spatial strips {0, . . . , L} inside the hightemperature Dobrushin window 2 tanh |β| + 2 tanh |γ| ≤ α < 1. This work does not construct an
+infinite-volume measure or transfer operator, does not take a continuum limit, does not establish
+relativistic Wightman axioms or a particle mass shell, does not establish a noncommutative
+commutant theorem, and makes no claim regarding the 4D continuum Yang–Mills mass-gap
+problem.
+
+2
+
+The Open Anisotropic Ising Strip and Exact Walsh–Hadamard
+Factorization
+
+Fix a spatial index L ∈ N = {0, 1, 2, . . . }, representing an open spatial chain of L + 1 sites
+{0, 1, . . . , L}. Define the finite spatial slice configuration space
+ΣL := {−1, +1}L+1 ,
+
+|ΣL | = 2L+1 .
+
+(1)
+
+For real couplings β, γ ∈ R (temporal coupling β, spatial coupling γ), the open-chain spatial
+slice weight and temporal bond kernel are defined for σ, τ ∈ ΣL by
+wγ,L (σ) :=
+
+L−1
+Y
+
+exp(γ σj σj+1 ) > 0,
+
+Kβ,L (σ, τ ) :=
+
+j=0
+
+L
+Y
+
+exp(β σj τj ) > 0,
+
+(2)
+
+j=0
+
+with the empty product at L = 0 equal to 1 (wγ,0 (σ) = 1). For any temporal horizon M ∈ N
++1
+and path X = (X0 , . . . , XM ) ∈ ΣM
+on the open rectangular strip {0, . . . , L} × {0, . . . , M },
+L
+3
+
+the unnormalized Gibbs path weight is
+WL,M (X) :=
+
+M
+Y
+
+wγ,L (Xt )
+
+! M −1
+Y
+
+t=0
+
+!
+
+Kβ,L (Xt , Xt+1 )
+
+> 0.
+
+(3)
+
+t=0
+
+Notice that (2)–(3) define only positive scalar weights on spin configurations; no Hilbert space
+or transfer operator is built into the definition.
+For each subset A ⊆ {0, . . . , L}, define the Walsh–Hadamard character χA : ΣL → {−1, +1}
+Q
+by χA (σ) := j∈A σj (with χ∅ ≡ 1). Because σj τj ∈ {−1, +1}, the identity exp(βσj τj ) =
+cosh β + sinh β σj τj is exact.
+Theorem 2.1 (Exact Walsh–Hadamard Diagonalization and Sharp Positivity Dichotomy of
+Kβ,L ). Let L ∈ N, β ∈ R, c = cosh β > 0, and s = sinh β ∈ R.
+1. (Exact Character Expansion; Lean: prodBondKernel_walsh_expansion). For all σ, τ ∈ ΣL ,
+Kβ,L (σ, τ ) =
+
+cL+1−|A| s|A| χA (σ)χA (τ ).
+
+X
+
+(4)
+
+A⊆{0,...,L}
+
+In the orthonormal character basis χ̂A := 2−(L+1)/2 χA of CΣL , Kβ,L is strictly diagonal with
+exact eigenvalues
+µA (β, L) = (2 cosh β)L+1−|A| (2 sinh β)|A| = (2 cosh β)L+1 (tanh β)|A| .
+
+(5)
+
+2. (Sharp β ≥ 0 Dichotomy; Lean: prodBondKernel_quad_nonneg, prodBondKernel_neg_witness_exact,
+prodBondKernel_neg_witness_lt_zero). The matrix Kβ,L is positive semidefinite on CΣL if and
+only if β ≥ 0 (strictly positive definite iff β > 0; rank 1 iff β = 0). For every β < 0 and
+every L ≥ 0, the single-spin witness u− (σ) := σ0 is an exact eigenvector of Kβ,L with strictly
+negative Rayleigh sum
+X
+
+u− (σ) Kβ,L (σ, τ ) u− (τ ) = 4L+1 (cosh β)L sinh β < 0.
+
+(6)
+
+σ,τ ∈ΣL
+
+3. (Uncoupled Strip Gap). At γ = 0 and β ≥ 0, the normalized transfer operator T̂L =
+(2 cosh β)−(L+1) Kβ,L has Perron vector Ω̂L = χ̂∅ and exact spectral ratio λ2 (L)/λ1 (L) =
+tanh β independent of L.
+Proof. For (1), expand the product L
+j=0 (c + sσj τj ) by induction on k = L + 1: the base
+case k = 0 is 1 = 1, and multiplying the inductive expansion for {1, . . . , L} by (c + sσ0 τ0 )
+splits subsets A ⊆ {0, . . . , L} according to 0 ∈
+/ A (contributing c) and 0 ∈ A (contributing
+P
+sσ0 τ0 ), yielding (4). Since σ∈ΣL χA (σ)χB (σ) = 2L+1 δA,B , the basis {χ̂A } is orthonormal and
+(Kβ,L χ̂B )(σ) = 2L+1 cL+1−|B| s|B| χ̂B (σ) = µB (β, L)χ̂B (σ).
+For (2), if β ≥ 0 then c > 0 and s ≥ 0, so for every u ∈ CΣL ,
+Q
+
+⟨u, Kβ,L u⟩ =
+
+X
+
+cL+1−|A| s|A|
+
+X
+
+χA (σ)u(σ)
+
+2
+
+≥ 0.
+
+σ∈ΣL
+
+A⊆{0,...,L}
+
+If β > 0 then every µA > 0; if β = 0 then µ∅ = 2L+1 and µA = 0 for A ̸= ∅. Conversely, if β < 0
+P
+then s = sinh β < 0, and for u− = χ{0} , orthogonality gives σ χA (σ)u− (σ) = 2L+1 δA,{0} , so
+⟨u− , Kβ,L u− ⟩ = (2L+1 )2 cL s = 4L+1 (cosh β)L sinh β < 0 for every L ≥ 0. Statement (3) follows
+immediately from (5) because the second-largest eigenvalue occurs at |A| = 1.
+
+4
+
+3
+
+Full-Strip Gibbs Reflection Positivity, Constructive Quotient,
+and OS Transfer Intertwining
+
+N +1
+Fix a spatial index L ∈ N and a half-strip temporal depth N ∈ N. Let Ω+
+be
+L,N := ΣL
+N
+the space of half-strip paths (X0 , . . . , XN −1 , σ), where x = (X0 , . . . , XN −1 ) ∈ ΣL denotes the
+p = |ΣL |N past slices and σ = XN ∈ ΣL denotes the terminal boundary slice. Define the strictly
+positive half-strip Gibbs weight
+half
+WL,N
+(x, σ) :=
+
+NY
+−1
+
+wγ,L (Xt ) Kβ,L (Xt , Xt+1 ) > 0,
+
+(7)
+
+t=0
+
+with XN := σ and the empty product at N = 0 equal to 1. Notice that a full (2N + 1)-slice strip
++1
+path (x, σ, ỹ) ∈ Σ2N
+(where ỹ = (YN −1 , . . . , Y0 ) is the time-reversal of y = (Y0 , . . . , YN −1 ))
+L
+has exact Gibbs weight
+half
+half
+WL,2N (x, σ, ỹ) = WL,N
+(x, σ) wγ,L (σ) WL,N
+(y, σ),
+
+(8)
+
++2
+and a full (2N + 2)-slice strip path (x, σ, τ, ỹ) ∈ Σ2N
+reflected across the central temporal
+L
+bond (N, N + 1) has exact Gibbs weight
+half
+half
+WL,2N +1 (x, σ, τ, ỹ) = WL,N
+(x, σ) wγ,L (σ) Kβ,L (σ, τ ) wγ,L (τ ) WL,N
+(y, τ ).
+
+(9)
+
+Definition 3.1 (Boundary-Collapse Map, Reflected Strip Forms, and Constructive Section).
++
+
+Over F ∈ {R, C}, define the boundary-collapse map CL,N : FΩL,N → FΣL by
+(CL,N F )(σ) :=
+
+half
+F (x, σ) WL,N
+(x, σ).
+
+X
+
+(10)
+
+x∈ΣN
+L
++
+
+For half-path observables F, G ∈ FΩL,N , define the full-strip site-reflected and bond-reflected
+Gibbs sesquilinear pairings:
+⟨F, G⟩OS
+site :=
+
+X
+
+X
+
+F (x, σ) G(y, σ) WL,2N (x, σ, ỹ),
+
+(11)
+
+F (x, σ) G(y, τ ) WL,2N +1 (x, σ, τ, ỹ).
+
+(12)
+
+σ∈ΣL
+x,y∈ΣN
+L
+
+⟨F, G⟩OS
+bond :=
+
+X
+
+X
+
+σ,τ ∈ΣL
+x,y∈ΣN
+L
+
+On boundary vectors u, v ∈ FΣL , define the boundary site inner product and bond form:
+⟨u, v⟩site :=
+
+X
+
+wγ,L (σ) u(σ) v(σ),
+
+(13)
+
+u(σ) wγ,L (σ) Kβ,L (σ, τ ) wγ,L (τ ) v(τ ).
+
+(14)
+
+σ∈ΣL
+
+⟨u, v⟩bond :=
+
+X
+σ,τ ∈ΣL
+
+Fix a reference past path x̄ ∈ ΣN
+L (e.g., all spins +1). Define the constructive right-inverse
++
+
+section EL,N : FΣL → FΩL,N by
+half (x̄, σ)
+u(σ)/WL,N
+0
+
+(
+
+(EL,N u)(x, σ) :=
+
+if x = x̄,
+otherwise.
+
+(15)
+
+Theorem 3.2 (Full-Strip Reflection Positivity, Exact Null-Space Identification, and Constructive
+Quotient). Let L, N ∈ N and β, γ ∈ R.
+
+5
+
+1. (Exact Factorization and Unconditional Site RP; Lean: siteReflPairing_eq_siteForm_collapse,
+Ω+
+
+siteReflPairing_self_nonneg). For all F, G ∈ F L,N ,
+
+⟨F, G⟩OS
+site = ⟨CL,N F, CL,N G⟩site ,
+
+⟨F, G⟩OS
+bond = ⟨CL,N F, CL,N G⟩bond .
+
+(16)
+
+In particular, the site-reflected Gram matrix i,j ci cj ⟨Fi , Fj ⟩OS
+site = ⟨CL,N Fc , CL,N Fc ⟩site ≥ 0
+P
+(where Fc = i ci Fi ) is positive semidefinite for all β, γ ∈ R.
+P
+
+2. (Bond-Reflected Gibbs Gram Positivity Dichotomy; Lean: bondReflPairing_eq_bondForm_
+collapse, bondReflPairing_gram_nonneg). If β ≥ 0, then for every finite family F1 , . . . , Fr ∈
++
+
+CΩL,N and c1 , . . . , cr ∈ C,
+r
+X
+
+ci cj ⟨Fi , Fj ⟩OS
+bond =
+
+i,j=1
+
+(cosh β)L+1−|A| (sinh β)|A|
+
+X
+A⊆{0,...,L}
+
+×
+
+wγ,L (σ)χA (σ)(CL,N Fc )(σ)
+
+X
+
+2
+
+≥ 0.
+
+(17)
+
+σ∈ΣL
+−1
+L+1 (cosh β)L sinh β <
+Conversely, for every β < 0, choosing F := EL,N (wγ,L
+u− ) yields ⟨F, F ⟩OS
+bond = 4
+0.
+
+3. (OS Null Space and Constructive Quotient Equivalence; Lean: siteReflPairing_null_iff_
+collapse_zero, collapse_sectionMap_right_inv, sectionMap_injective). The OS null space satis+
+
+OS := {F ∈ FΩL,N : ⟨F, F ⟩OS = 0} = ker(C
+fies NL,N
+L,N ). Moreover CL,N ◦ EL,N = idFΣL , so
+site
+CL,N is surjective, EL,N is injective, dim ker(CL,N ) = |ΣL |N +1 − |ΣL |, and CL,N descends
+to an isometric isomorphism of inner-product spaces:
++
+
+FΩL,N / ker(CL,N ), ⟨·, ·⟩OS
+site
+
+
+
+∼
+
+−−→ FΣL , ⟨·, ·⟩site .
+
+
+(18)
+
+Proof. Substituting (8) and (9) into Definition 3.1 and interchanging the finite sums over x, y ∈
+P
+2
+ΣN
+σ wγ,L (σ)|u(σ)| ≥
+L with σ, τ ∈ ΣL yields (16) immediately. Since wγ,L (σ) > 0, ⟨u, u⟩site =
+0, vanishing if and only if u(σ) = 0 for every σ ∈ ΣL , which proves both site RP and
+OS = ker(C
+NL,N
+L,N ). For (2), apply Theorem 2.1 to the vector u(σ) = wγ,L (σ)(CL,N Fc )(σ).
+For (3), (CL,N (EL,N u))(σ) =
+
+u(σ)
+half
+half
+x (EL,N u)(x, σ)WL,N (x, σ) = W half (x̄,σ) WL,N (x̄, σ) = u(σ). Thus
+
+P
+
+L,N
+
+CL,N is surjective, EL,N is injective, and the first isomorphism theorem gives the stated isometric
+isomorphism.
+Theorem 3.3 (Uniquely Forced OS Transfer Operator and Multi-Step Isometric Intertwining).
+Let L ∈ N and β, γ ∈ R.
+1. (Unique Forced Operator; Lean: transferOp_forced_unique). There exists a unique linear
+operator TLOS : FΣL → FΣL satisfying ⟨u, TLOS v⟩site = ⟨u, v⟩bond for all u, v ∈ FΣL , namely
+(TLOS v)(σ) =
+
+X
+
+Kβ,L (σ, τ ) wγ,L (τ ) v(τ ),
+
+i.e.,
+
+TLOS = Kβ,L Dwγ,L .
+
+(19)
+
+τ ∈ΣL
+
+2. (Isometric Dressing and Multi-Step Measure Dictionary; Lean: qDress_isometry, qDress_
+intertwines_transferOp, qDress_intertwines_transferOp_pow, os_multistep_measure_pairing). Deq
+fine the invertible positive diagonal dressing (QL u)(σ) := wγ,L (σ) u(σ) and the symmetric
+strictly positive transfer kernel
+SL (σ, τ ) :=
+
+q
+
+wγ,L (σ) Kβ,L (σ, τ )
+
+6
+
+q
+
+wγ,L (τ ).
+
+(20)
+
+Then QL : (FΣL , ⟨·, ·⟩site ) → (FΣL , ⟨·, ·⟩Eucl ) is a unitary/orthogonal isometry, QL TLOS =
++
+
+SL QL , and for every n ∈ N and all half-path observables F, G ∈ FΩL,N ,
+⟨CL,N F, (TLOS )n CL,N G⟩site = ⟨QL CL,N F, SLn QL CL,N G⟩Eucl
+=
+
+rev
+F (Xpast ) G(Xfuture
+) WL,2N +n (X),
+
+X
+
+(21)
+
+2N +n+1
+X∈ΣL
+
+rev
+where Xpast = (X0 , . . . , XN ) and Xfuture
+= (X2N +n , . . . , XN +n ) are separated by n temporal
+bonds.
+
+Proof. Testing ⟨u, T v⟩site = ⟨u, v⟩bond on standard basis vectors u = eσ , v = eτ gives
+wγ,L (σ)Tστ = wγ,L (σ)Kβ,L (σ, τ )wγ,L (τ ); dividing by wγ,L (σ) > 0 uniquely forces T =
+P
+Kβ,L Dwγ,L . The isometry ⟨QL u, QL v⟩Eucl = σ wγ,L (σ)u(σ)v(σ) = ⟨u, v⟩site and single-step
+intertwining (QL TLOS v)(σ) =
+
+P q
+
+q
+
+q
+
+wγ,L (σ)Kβ,L (σ, τ ) wγ,L (τ )( wγ,L (τ )v(τ )) = (SL QL v)(σ)
+
+τ
+
+iterate directly by induction on n to QL (TLOS )n = SLn QL . Expanding (QL CL,N F )† SLn (QL CL,N G)
+gives n factors of Kβ,L interleaved with n + 1 slice weights wγ,L , matching WL,2N +n (X)
+identically.
+
+4
+
+Exact Algebraic Proof of the Birkhoff–Hilbert Tensorial Wall
+
+For any strictly positive finite matrix M ∈ (0, ∞)I×I (|I| ≥ 2), Birkhoff’s theorem [1, 2] proves
+that M is a contraction in the Hilbert projective metric on the positive orthant RI>0 with exact
+contraction coefficient
+τB (M ) = tanh
+
+ ∆(M ) 
+
+4
+
+,
+
+∆(M ) := max
+log
+′
+′
+i,i ,j,j ∈I
+
+M (i, j) M (i′ , j ′ )
+≥ 0.
+M (i, j ′ ) M (i′ , j)
+
+(22)
+
+Since τB (M ) bounds the spectral ratio |λ2 (M )|/λ1 (M ) ≤ τB (M ), a tempting strategy for a
+volume-uniform gap is to bound ∆(SL ) uniformly in L. Version 1 reported a numerical check
+for L = 2, . . . , 8 showing that this fails. We now upgrade that observation to an exact, universal
+theorem valid for all L ≥ 0, all β ∈ R, and every strictly positive spatial weight w > 0.
+Theorem 4.1 (Congruence Invariance and Exact Birkhoff–Hilbert Tensorial Wall). Let L ∈ N,
+β ∈ R, and let w : ΣL → (0, ∞) be any strictly positive weight function (Ising, long-range, or
+p
+p
+(w)
+arbitrary). Set SL (σ, τ ) := w(σ) Kβ,L (σ, τ ) w(τ ).
+1. (Exact Cross-Ratio Invariance; Lean: crossRatio_diag_congruence_inv). For any strictly positive
+diagonal scalings a, b : I → (0, ∞) and any K ∈ (0, ∞)I×I , the scaled kernel S(i, j) =
+a(i)K(i, j)b(j) satisfies
+S(i, j) S(i′ , j ′ )
+K(i, j) K(i′ , j ′ )
+=
+S(i, j ′ ) S(i′ , j)
+K(i, j ′ ) K(i′ , j)
+(w)
+
+∀i, i′ , j, j ′ ∈ I.
+
+(23)
+
+(w)
+
+Hence ∆(SL ) = ∆(Kβ,L ) and τB (SL ) = τB (Kβ,L ) identically, independent of w.
+2. (Exact Projective Diameter and Antipodal Witness; Lean: spin_cross_term_bound, spin_sum_
+cross_bound, antipodal_cross_attains_max). For every quadruple (σ, σ ′ , τ, τ ′ ) ∈ Σ4L ,
+(w)
+
+log
+
+(w)
+
+SL (σ, τ ) SL (σ ′ , τ ′ )
+(w)
+(w)
+SL (σ, τ ′ ) SL (σ ′ , τ )
+
+=β
+
+L
+X
+
+(σj − σj′ )(τj − τj′ ) ≤ 4|β|(L + 1),
+
+(24)
+
+j=0
+
+with equality attained explicitly at (σ, σ ′ , τ, τ ′ ) = (1, −1, 1, −1) for β ≥ 0 (and (1, −1, −1, 1)
+for β < 0). Consequently, for every L ≥ 0 and every strictly positive w > 0,
+(w)
+
+(w)
+
+∆(SL ) = ∆(Kβ,L ) = 4|β|(L + 1),
+
+κL := τB (SL ) = tanh |β|(L + 1) .
+7
+
+
+
+(25)
+
+3. (Algebraic No-Go Threshold; Lean: birkhoffCoeff_one_sub_bound, birkhoff_tensorial_wall_
+nogo). For every β ̸= 0 and L ≥ 0, writing EL := e2|β|(L+1) ≥ 1 + 2|β|(L + 1) gives
+1 − κL =
+
+2
+1
+≤
+−−−−→ 0.
+EL + 1
+1 + |β|(L + 1) L→∞
+
+(26)
+
+In particular, for any fixed target uniform contraction c ∈ (0, 1), κL > c whenever L + 1 >
+c
+|β|(1−c) .
+Proof. In (23), both numerator and denominator carry the exact common positive factor
+P
+a(i)a(i′ )b(j)b(j ′ ), which cancels algebraically. Substituting Kβ,L (σ, τ ) = exp(β L
+j=0 σj τj ) yields
+log
+
+L
+L
+X
+X
+Kβ,L (σ, τ )Kβ,L (σ ′ , τ ′ )
+′ ′
+′
+′
+=
+β
+(σ
+τ
++
+σ
+τ
+−
+σ
+τ
+−
+σ
+τ
+)
+=
+β
+(σj − σj′ )(τj − τj′ ).
+j
+j
+j
+j
+j
+j
+j
+j
+Kβ,L (σ, τ ′ )Kβ,L (σ ′ , τ )
+j=0
+j=0
+
+Since σj , σj′ , τj , τj′ ∈ {−1, +1}, each factor lies in {−2, 0, 2}, so |(σj − σj′ )(τj − τj′ )| ≤ 4 and the
+sum is bounded by 4|β|(L + 1). At σ = 1, σ ′ = −1, every term equals 4 (choosing τ = 1, τ ′ = −1
+for β ≥ 0 and swapping τ, τ ′ for β < 0), proving (25). Finally, since e2x ≥ 1 + 2x for all x ≥ 0,
+1
+2
+L −1
+setting x = |β|(L + 1) gives EL + 1 ≥ 2(1 + x), so 1 − κL = 1 − E
+EL +1 = EL +1 ≤ 1+x . Whenever
+(L + 1)|β|(1 − c) > c, we have (1 − c)(1 + x) > 1, hence 1 − κL ≤ (1 + x)−1 < 1 − c, i.e.,
+κL > c.
+Theorem 4.1 explains structurally why positive spatial interactions wγ,L can never cure
+standard-cone Birkhoff contraction as L → ∞: tensor additivity of the product bond kernel
+makes ∆(Kβ,L ) grow linearly in L + 1, and positive diagonal congruence leaves ∆ strictly
+invariant. Obtaining a volume-uniform gap therefore requires an L-independent mechanism
+such as Dobrushin oscillation contraction, to which we turn next.
+
+5
+
+Self-Contained Finite-Volume Lyapunov–Dobrushin Strip
+Transfer Gap
+
+We now prove from scratch—without couplings, infinite-volume measures, or unprinted external
+lemmas—that inside the single scalar Dobrushin window 2 tanh |β| + 2 tanh |γ| ≤ α < 1, one
+mass m > 0 chosen before L bounds ∥T̂L − |Ω̂L ⟩⟨Ω̂L |∥op for every L ≥ 0.
+Lemma 5.1 (Single-Site Conditional Oscillation Bound; Lean: dobrushin_single_site_tanh_contraction).
+P
+On any finite Ising graph (Λ, J) with Gibbs measure µ(η) ∝ exp( {u,v} Ju,v ηu ηv ) on
+{−1, +1}Λ , let Πv denote the single-site heat-bath update at vertex v ∈ Λ: (Πv Φ)(η) :=
+P
+s
+s
+Define the coordinate oscillas∈{−1,+1} µv (s | η) Φ(ηv ), where ηv sets spin v to s.
+′
+tion δu (Φ) := maxη=η′ off u |Φ(η) − Φ(η )|. Then for every v ∈ Λ and every observable
+Φ : {−1, +1}Λ → R,
+δv (Πv Φ) = 0,
+
+δu (Πv Φ) ≤ δu (Φ) + Cv,u δv (Φ)
+
+(u ̸= v),
+
+(27)
+
+where Cv,u := tanh |Jv,u | if {v, u} is an edge of Λ and Cv,u := 0 otherwise.
+Proof. Since (Πv Φ)(η) does not depend on ηv , δv (Πv Φ) = 0. Fix u ̸= v and configurations η, η ′
+P
+differing only at u. Adding and subtracting s µv (s | η)Φ((η ′ )sv ) and using µv (−1 | η) − µv (−1 |
+η ′ ) = −[µv (+1 | η) − µv (+1 | η ′ )], we obtain
+|(Πv Φ)(η) − (Πv Φ)(η ′ )| ≤
+
+X
+
+µv (s | η) |Φ(ηvs ) − Φ((η ′ )sv )|
+
+s∈{±1}
+′ −
++ |µv (+1 | η) − µv (+1 | η ′ )| |Φ((η ′ )+
+v ) − Φ((η )v )|
+
+≤ δu (Φ) + |µv (+1 | η) − µv (+1 | η ′ )| δv (Φ).
+8
+
+Jv,w ηw and J := Jv,u . Since µv (+1 | η) = 12 (1 + tanh(h + ηu J)), setting
+Write h := w∈{u,v}
+/
+a = tanh h (|a| ≤ 1) and b = tanh J (|b| < 1) and applying the tanh-addition identity yields
+P
+
+|µv (+1 | η) − µv (+1 | η ′ )| =
+
+1 a+b
+|b|(1 − a2 )
+a−b
+=
+−
+≤ |b| = tanh |Jv,u |,
+2 1 + ab 1 − ab
+1 − a2 b2
+
+because 0 ≤ 1−a2 ≤ 1−a2 b2 (formalized algebraically in dobrushin_single_site_tanh_contraction).
+Theorem 5.2 (Volume-Uniform Dobrushin Spectral Gap on Finite Rectangular Strips). Let
+α ∈ (0, 1) and β, γ ∈ R satisfy the scalar Dobrushin window
+2 tanh |β| + 2 tanh |γ| ≤ α < 1.
+
+(28)
+
+Define the sharp rational contraction ceiling (Lean: dobrushin_ rate_ le_ alpha ) and the quadratic
+Lyapunov root:
+r∗ (β, γ) :=
+
+ρ− (β, γ) :=
+
+2 tanh |β|
+≤ α < 1,
+1 − 2 tanh |γ|
+
+
+ 1 − 2 tanh |γ| −
+
+
+q
+
+(29)
+
+(1 − 2 tanh |γ|)2 − 4 tanh2 |β|
+2 tanh |β|
+
+
+
+
+
+0
+
+(β ̸= 0),
+
+(30)
+
+(β = 0).
+
+Then 0 ≤ ρ− (β, γ) ≤ r∗ (β, γ) ≤ α < 1. Moreover, for every spatial extent L ∈ N, the symmetric
+positive kernel SL admits a unique simple Perron eigenvalue λL > 0 and strictly positive unit
+−1
+L
+eigenvector Ω̂L ∈ RΣ
+>0 such that the normalized operator T̂L := λL SL satisfies:
+1. T̂L is real symmetric, T̂L Ω̂L = Ω̂L , and ∥Ω̂L ∥2 = 1;
+2. the projected operator norm obeys the volume-uniform bound
+T̂L − |Ω̂L ⟩⟨Ω̂L | op ≤ ρ− (β, γ) ≤ r∗ (β, γ) ≤ α < 1
+
+∀L ∈ N;
+
+(31)
+
+3. setting m := − log α > 0 (or, whenever β =
+̸ 0, the sharper mass m∗ (β, γ) := − log r∗ (β, γ) ≥
+− log α > 0), one single number m > 0 chosen before L satisfies ∥T̂L − |Ω̂L ⟩⟨Ω̂L |∥op ≤ e−m
+for every L ∈ N.
+Proof. First,
+if β = 0, then K0,L (σ, τ ) = 1 identically, so SL = |ψL ⟩⟨ψL | is rank 1 with
+q
+
+ψL (σ) = wγ,L (σ) > 0, λL = ∥ψL ∥22 , Ω̂L = ψL /∥ψL ∥2 , and T̂L − |Ω̂L ⟩⟨Ω̂L | = 0, so (31) holds
+trivially with ρ− = r∗ = 0 < α.
+Assume now β =
+̸ 0, and write A := tanh |β| > 0, B := 2 tanh |γ| ≥ 0, so 2A + B ≤ α < 1.
+Since 0 < 1 − B ≤ 1 and 2A ≤ α − B ≤ α(1 − B), we have r∗ = 2A/(1 − B) ≤ α < 1.
+Also (1 − B)2 − 4A2 = (1 − B)2 (1 − r∗2 ) > 0, so ρ− ∈ (0, 1) is the smaller positive root of
+2A
+−1
+Aρ2 − (1 − B)ρ + A = 0, i.e., B + A(ρ−1
+− + ρ− ) = 1. Since r∗ = 1−B satisfies B + A(r∗ + r∗ ) =
+1−B
+2
+2
+1 − 2 (1 − r∗ ) < 1 and Aρ − (1 − B)ρ + A is convex on (0, 1), we have 0 < ρ− < r∗ ≤ α < 1.
+Fix L ∈ N. Because SL is real symmetric with strictly positive entries, Perron–Frobenius
+supplies a unique simple top eigenvalue λL > 0 and a unique strictly positive unit eigenvector
+Ω̂L > 0, proving (1). Let PΩ̂L := |Ω̂L ⟩⟨Ω̂L |.
+Now fix any temporal separation n ≥ 1 and any slab half-height M > n, and consider the
+finite rectangular strip ΛL,M := {0, . . . , L} × {−M, . . . , M } with open boundary conditions
+and Gibbs measure µL,M proportional to WL,2M shifted to t ∈ {−M, . . . , M }. Let S0 :=
+{0, . . . , L} × {0} be the central slice, and define the positive Lyapunov test function ϕ(j, t) := ρ|t|
+P
+on ΛL,M for any ρ ∈ [ρ− , r∗ ]. Check superharmonicity u∼v Cv,u ϕ(u) ≤ ϕ(v) at every vertex
+v = (j, t) ∈ ΛL,M \ S0 :
+9
+
+• Temporal interior (1 ≤ |t| ≤ M − 1): v has two temporal neighbors at |t| ± 1 (weight A) and at
+P
+most two spatial neighbors at |t| (total weight ≤ B), so u∼v Cv,u ϕ(u) ≤ ρ|t| (B+A(ρ−1 +ρ)) ≤
+ρ|t| = ϕ(v).
+• Temporal boundary (|t| = M ): v has only one temporal neighbor at M − 1 (weight A)
+P
+and at most two spatial neighbors (weight ≤ B), so u∼v Cv,u ϕ(u) ≤ ρM (B + Aρ−1 ) ≤
+ρM (B + A(ρ−1 + ρ)) ≤ ρM = ϕ(v).
+(0)
+
+Given any observable G supported on slice t = n, define the oscillation-bound vector xu := δu (G)
+(supported on slice t = n) and sweep sequentially through all vertices v ∈ ΛL,M \S0 via Lemma 5.1,
+updating x′v := 0 and x′u := xu + Cv,u xv for u ̸= v (note Cv,u = Cu,v ). By Lemma 5.1, after
+every single-site update v ∈
+/ S0 , δu (Πv Φ) ≤ x′u for all u ∈ ΛL,M , and the Lyapunov functional
+P
+L(x) := u∈ΛL,M ϕ(u)xu satisfies
+L(x′ ) − L(x) = xv
+
+X
+
+
+
+Cv,u ϕ(u) − ϕ(v) ≤ 0.
+
+u̸=v
+L
+s
+(s)
+(0)
+Hence after s full sweeps over ΛL,M \ S0 ,
+j=0 δ(j,0) (Πsweep G) ≤ L(x ) ≤ L(x ) =
+P
+L
+ρn j=0 δ(j,n) (G). Because every single-site heat-bath transition probability is strictly positive,
+for each fixed X0 = σ the finite-state sweep Πsweep is a strictly positive stochastic matrix on
+{−1, +1}ΛL,M \S0 with unique stationary law µL,M (· | X0 = σ). Thus Πssweep G → Ḡ(X0 ) :=
+EµL,M [G | X0 ] pointwise as s → ∞. Since ΛL,M is finite, δ(j,0) (Ḡ) = lims→∞ δ(j,0) (Πssweep G),
+yielding by the triangle inequality along the L + 1 coordinates of S0 :
+
+P
+
+osc(Ḡ) ≤
+
+L
+X
+
+δ(j,0) (Ḡ) ≤ ρn
+
+j=0
+
+L
+X
+
+δ(j,n) (G).
+
+j=0
+
+Consequently, for any two slice functions f, g : ΣL → R and every M > n ≥ 1, the tower
+property of conditional expectation gives
+CovµL,M f (X0 ), g(Xn )
+
+
+
+Writing ψL (σ) :=
+
+q
+
+= CovµL,M f (X0 ), ḡ(X0 )
+
+
+
+≤
+
+L
+
+X
+1
+1
+δj (g) ρn .
+osc(f ) osc(ḡ) ≤ osc(f )
+4
+4
+j=0
+
+(32)
+wγ,L (σ) > 0, exact matrix multiplication of the Gibbs weights (3) yields
+EµL,M f (X0 )g(Xn ) =
+
+
+
+
+⟨ψL , T̂LM Df T̂Ln Dg T̂LM −n ψL ⟩
+⟨ψL , T̂L2M ψL ⟩
+
+.
+
+Because T̂Lm → |Ω̂L ⟩⟨Ω̂L | as m → ∞ (finite-dimensional Perron–Frobenius at fixed L) and
+⟨ψL , Ω̂L ⟩ > 0, taking M → ∞ at fixed L, n cancels ⟨ψL , Ω̂L ⟩2 and produces the exact identity
+lim CovµL,M f (X0 ), g(Xn ) = ⟨Ω̂L f, T̂Ln (Ω̂L g)⟩ − ⟨Ω̂L , Ω̂L f ⟩⟨Ω̂L , Ω̂L g⟩
+
+
+M →∞
+
+= ⟨Ω̂L f, (T̂L − PΩ̂L )n (Ω̂L g)⟩.
+Finally, since T̂L − PΩ̂L is real symmetric, its operator norm θL := ∥T̂L − PΩ̂L ∥op is attained
+
+as |µ| for some unit eigenvector v ⊥ Ω̂L with T̂L v = µv. Because Ω̂L (σ) > 0 for every σ ∈ ΣL ,
+we may set f (σ) = g(σ) := v(σ)/Ω̂L (σ). Then for every even separation n = 2k (k ≥ 1),
+applying (32) and letting M → ∞ yields
+2k
+θL
+= µ2k = ⟨v, (T̂L − PΩ̂L )2k v⟩ ≤ CL (f ) ρ2k ,
+
+CL (f ) :=
+
+L
+X
+1
+osc(f )
+δj (f ).
+4
+j=0
+
+Taking the 2k-th root and letting k → ∞ gives θL ≤ ρ (since CL (f )1/(2k) → 1 for CL (f ) > 0,
+and θL = 0 if CL (f ) = 0). Choosing ρ = ρ− (β, γ) establishes (31) and (3).
+10
+
+6
+
+Maximal Abelian Commutant, Bulk Dissipation, and Factor2-Free Complex Correlation Decay
+
+Version 1 framed the strip gap as the classical reduction of a “commutant plus bulk dissipation”
+picture and restricted connected correlation decay to real boundary vectors. We now prove both
+components cleanly and algebraically, upgrading the correlation theorem to arbitrary complex
+boundary vectors without losing a factor of 2.
+Theorem 6.1 (Maximal Abelian Classical Commutant; Lean: commutant_diag_eq_diag). Over
+any field F and for every L ∈ N, let AL := {Df : f ∈ FΣL } ⊆ End(FΣL ) be the algebra of
+diagonal multiplication operators on FΣL . Then AL is maximal abelian: its commutant satisfies
+A′L := {A ∈ End(FΣL ) : ADf = Df A ∀f ∈ FΣL } = AL .
+
+(33)
+
+Proof. Diagonal matrices clearly commute with every Df . Conversely, suppose A ∈ A′L , and fix
+σ ̸= τ ∈ ΣL . Testing ADeτ = Deτ A (where eτ is the indicator of τ ) at matrix entry (σ, τ ) gives
+(ADeτ )σ,τ = Aσ,τ , whereas (Deτ A)σ,τ = eτ (σ)Aσ,τ = 0, hence Aσ,τ = 0.
+Theorem 6.2 (Bulk Dissipation and Real/Complex Connected Correlation Decay for All n ∈ N).
+Let (T̂L , Ω̂L ) be a symmetric unit-vacuum transfer pair on RΣL satisfying ∥T̂L − PΩ̂L ∥op ≤ r for
+some r ∈ [0, 1), where PΩ̂L = |Ω̂L ⟩⟨Ω̂L |.
+
+1. (Vacuum/Bulk Decomposition and Projected Powers; Lean: vacuum_bulk_invariance, projected_
+pow_identity). The orthogonal splitting RΣL = RΩ̂L ⊕ Ω̂⊥
+L is T̂L -invariant, with T̂L |RΩ̂L = id
+and ∥T̂L |Ω̂⊥ ∥op ≤ r. For every v ∈ RΣL and every n ∈ N,
+L
+
+T̂Ln v − ⟨Ω̂L , v⟩Ω̂L = (T̂L − PΩ̂L )n v − ⟨Ω̂L , v⟩Ω̂L .
+
+
+(34)
+
+2. (Off-Diagonal and Diagonal Real Decay; Lean: offdiag_connected_decay_all_n, real_connected_
+decay_all_n). For all u, v ∈ RΣL and every n ∈ N (including n = 0),
+⟨u, T̂Ln v⟩ − ⟨u, Ω̂L ⟩⟨Ω̂L , v⟩ ≤ ∥u∥2 ∥v∥2 rn ,
+⟨v, T̂Ln v⟩ − ⟨Ω̂L , v⟩2
+
+≤ ∥v∥22 rn .
+
+(35)
+(36)
+
+3. (Factor-2-Free Complex Boundary-Vector Decay; Lean: complex_connected_decay_all_n). Extending T̂L complex-linearly to CΣL , for every complex boundary vector z = u + iw ∈ CΣL
+(u, w ∈ RΣL ) and every n ∈ N,
+⟨z, T̂Ln z⟩C − |⟨Ω̂L , z⟩C |2 ≤ ∥u∥22 + ∥w∥22 rn = ∥z∥22 rn .
+
+
+(37)
+
+Proof. Part (1) follows by induction on n using T̂L Ω̂L = Ω̂L and symmetry of T̂L . For (2),
+writing v⊥ := v − ⟨Ω̂L , v⟩Ω̂L , Pythagoras gives ∥v⊥ ∥22 = ∥v∥22 − ⟨Ω̂L , v⟩2 ≤ ∥v∥22 , and Cauchy–
+Schwarz with ∥(T̂L − PΩ̂L )n v⊥ ∥2 ≤ rn ∥v⊥ ∥2 yields both real estimates uniformly for all n ≥ 0.
+For (3), because T̂Ln is real symmetric and Ω̂L is real, the cross-terms in ⟨u + iw, T̂Ln (u + iw)⟩C
+cancel identically: ⟨u, T̂Ln w⟩ − ⟨w, T̂Ln u⟩ = 0, while |⟨Ω̂L , u + iw⟩C |2 = ⟨Ω̂L , u⟩2 + ⟨Ω̂L , w⟩2 . Thus
+the complex connected correlator equals (⟨u, T̂Ln u⟩ − ⟨Ω̂L , u⟩2 ) + (⟨w, T̂Ln w⟩ − ⟨Ω̂L , w⟩2 ), and
+applying the triangle inequality with (2) yields (37) with no factor-of-2 penalty.
+
+Combining Theorems 2.1, 3.2, 3.3, 5.2, and 6.2 produces the complete main result of this
+manuscript:
+
+11
+
+Table 1: Exact zero-float Sturm-isolated transfer spectra λ1 (L), λ2 (L) and spectral ratios
+4962734
+ρL = λ2 (L)/λ1 (L) at the exact Q-matrix benchmark (39) (r∗ = 21033233
+≈ 0.235947), contrasted
+with the exact Birkhoff tensorial wall κL = tanh(|β|(L + 1)) and algebraic residual ceiling
+1
+2
+(1 + 10
+(L + 1))−1 from Theorem 4.1 (using (11/10)2(L+1) ≥ 1 + 10
+(L + 1)). All entries computed
+in exact Q arithmetic (src/exact_verify.py).
+L dim ΣL λ1 (L) (even) λ2 (L) (odd) Exact ρL = λ2 /λ1
+0
+1
+2
+3
+5
+10
+20
+29
+
+2
+4
+8
+16
+64
+2048
+221
+230
+
+2.009090
+4.056028
+8.188470
+16.531206
+—
+—
+—
+—
+
+0.190909
+0.422867
+0.888785
+1.831754
+—
+—
+—
+—
+
+21
+0.095022 ( 221
+)
+
+0.104256
+0.108541
+0.110805
+≤ 0.235947
+≤ 0.235947
+≤ 0.235947
+≤ 0.235947
+
+Birkhoff κL Alg. ceil 1 − κL
+
+r∗
+0.235947
+0.235947
+0.235947
+0.235947
+0.235947
+0.235947
+0.235947
+0.235947
+
+0.095022
+0.188344
+0.278384
+0.363784
+0.516724
+0.781188
+0.964134
+0.993452
+
+10/11
+5/6
+10/13
+5/7
+5/8
+10/21
+10/31
+1/4
+
+Corollary 6.3 (Main Composition: Self-Contained Strip OS Reconstruction with One Mass).
+Let α ∈ (0, 1), β ≥ 0, and γ ∈ R satisfy 2 tanh β + 2 tanh |γ| ≤ α. Then for every spatial
+index L ∈ N and every half-strip depth N ∈ N, the full open rectangular-strip Gibbs measure
+is site- and bond-reflection positive, its OS null space equals ker(CL,N ), its physical quotient
+is constructively isomorphic to CΣL , its uniquely forced transfer operator TLOS = Kβ,L Dwγ,L
+is isometrically intertwined via QL = D√wγ,L with SL , and the single mass m := − log α > 0
+(or m∗ (β, γ) = − log r∗ (β, γ) for β > 0) chosen before L ensures that for every L ∈ N, every
++
+
+complex half-path observable F ∈ CΩL,N with boundary vector z := QL CL,N F ∈ CΣL , and every
+n ∈ N,
+λ−n
+L
+
+X
+
+rev
+F (Xpast ) F (Xfuture
+) WL,2N +n (X) − |⟨Ω̂L , z⟩C |2
+
++n+1
+X∈Σ2N
+L
+
+≤ ∥z∥22 e−mn . (38)
+
+7
+
+Exact Rational Certificates, Finite-Strip Spectra, and ZeroFloat Audit
+
+To verify every quantitative claim without floating-point rounding error, we introduce an exact
+rational-matrix benchmark alongside Version 1’s coupling point β = γ = 1/10: choosing
+eβ =
+
+11
+,
+10
+
+eγ/2 =
+
+At (39), every entry of wγ,L ,
+
+√
+
+21
+20
+
+=⇒
+
+tanh β =
+
+21
+,
+221
+
+tanh γ =
+
+34481
+.
+354481
+
+(39)
+
+2(L+1)
+
+−1
+wγ,L , Kβ,L , SL , TLOS , CL,N , EL,N , and κL = (11/10)
+is an
+(11/10)2(L+1) +1
+
+exact rational number in Q>0 . The Dobrushin row-sum equals 2 tanh β + 2 tanh γ = 30128804
+78340301 ≈
+4962734
+0.384588 < 52 and the sharp uniform contraction rate is r∗ = 21033233
+≈ 0.235947 < 14 (both
+formalized in Lean 4 as nonvacuity_exact_rational_matrix_benchmark).
+Table 1 reveals the stark quantitative separation between the two bounds: at L = 2 (width
+3, dim 8), the Birkhoff coefficient κ2 ≈ 0.2784 already surpasses the volume-uniform Dobrushin
+bound r∗ ≈ 0.2359, and by L = 29 it reaches κ29 ≈ 0.9935, while the true spectral ratios ρL
+remain tightly clustered below 0.12 (consistent with the quadratic Lyapunov root ρ− ≈ 0.1197).
+Exhaustive verification over all 4096 quadruples at L = 2 confirms cross-ratio congruence
+invariance (23) identically for both SL and non-Ising weights darb (i) = (1 + 7i + 3i2 )/5.
+Table 2 documents six certified rational parameter points across the Dobrushin window,
+improving Version 1’s benchmark at β = γ = 1/10 from α = 1/2 (m ≥ log 2 ≈ 0.693) to
+r∗ ≤ 1/4 (m∗ ≥ 27/20 = 1.35, nearly doubling the certified mass gap). Figures 1 and 2 visualize
+12
+
+Table 2: Multi-point exact rational Dobrushin non-vacuity and certified uniform mass lower
+bounds m∗ ≥ mcert > 0 across six parameter regimes, using the elementary inequality tanh x ≤ x
+(x ≥ 0) and exact order-10 rational Taylor remainder certificates emcert ≤ 1/r∗ub (src/exact_
+verify.py, Suite 6).
+tβ ub
+
+Parameter Regime
+
+v1 witness (β = γ = 1/10)
+1/10
+Exact Q-matrix (39)
+21/221
+1
+Weak temporal (β = 20
+, γ = 15 )
+1/20
+1
+1
+Weak spatial (β = 5 , γ = 20
+)
+1/5
+Isotropic high-T (β = γ = 1/20) 1/20
+Near-window (β = γ = 1/5)
+1/5
+
+tγ ub
+
+2tβ + 2tγ
+
+α
+
+1/10
+
+2/5
+0.384588
+1/2
+1/2
+1/5
+4/5
+
+1/2
+2/5
+1/2
+1/2
+1/5
+4/5
+
+34481
+354481
+
+1/5
+1/20
+1/20
+1/5
+
+1.0
+
+Contraction factor
+
+0.8
+Birkhoff wall κL = tanh(|β|(L + 1))
+Algebraic lower bound 1 − (1 + 101 (L + 1))−1
+Dobrushin sum αeff ≈ 0.385
+Uniform sharp rate r * ≈ 0.2359
+Exact λ2(L)/λ1(L) (L = 0, 1, 2, 3)
+
+0.6
+0.4
+0.2
+0.0
+
+0
+
+5
+
+10
+
+15
+
+20
+
+Spatial strip index L (width L + 1)
+
+25
+
+Normalized connected correlation envelope
+
+(a) Tensorial Wall vs. Volume-Uniform Gap (eβ = 11
+, e γ/2 = 21
+)
+10
+20
+
+30
+
+r∗ ub
+
+mcert
+
+1/4 (0.2500) 27/20 (1.35)
+0.235947
+7/5 (1.40)
+1/6 (0.1667) 7/4 (1.75)
+4/9 (0.4444) 4/5 (0.80)
+1/9 (0.1111)
+2 (2.00)
+2/3 (0.6667) 2/5 (0.40)
+
+(b) Uniform Exponential Decay vs. Failing Birkhoff Bounds
+
+100
+10−2
+10−4
+10−6
+10−8
+
+n
+Birkhoff envelope κ20
+(κ20 = 0.964)
+n
+Birkhoff envelope κ10
+(κ10 = 0.781)
+Uniform Dobrushin envelope rn* (all L ≥ 0)
+Uncoupled (γ = 0) exact decay (tanh β)n
+
+10−10
+0
+
+2
+
+4
+
+6
+
+Temporal separation n
+
+8
+
+10
+
+Figure 1: (a) Exact Birkhoff–Hilbert tensorial wall κL = tanh(|β|(L + 1)) → 1 and algebraic
+1
+lower bound 1 − (1 + 10
+(L + 1))−1 versus the volume-uniform Dobrushin bound r∗ ≈ 0.2359
+and Sturm-isolated exact spectral ratios λ2 (L)/λ1 (L) (L = 0, 1, 2, 3) at the exact Q-matrix
+benchmark (39). (b) Uniform exponential connected-correlation envelope r∗n (valid for all L ≥ 0)
+contrasted with failing standard-cone Birkhoff envelopes κn10 and κn20 .
+the tensorial wall, correlation envelopes, Dobrushin phase region relative to Onsager’s exact
+critical curve [10], and the Walsh–Hadamard spectrum dichotomy.
+
+8
+
+Reproducibility, Verification Architecture, and Related Work
+
+All verification artifacts live in the public MIT repository https://github.com/lluiseriksson/
+ising-strip-os-gap-v2 (tag v1.0.0) and are checked automatically by GitHub Actions CI
+via four deterministic commands:
+cd lean && lean -DwarningAsError=true -o IsingStripCore.olean IsingStripCore.lean
+LEAN_PATH=. lean -DwarningAsError=true -o IsingStripOS.olean IsingStripOS.lean
+LEAN_PATH=. lean -DwarningAsError=true AuditAxioms.lean
+python src/ast_zero_float_audit.py && pytest -W error -v tests/test_ising_strip.py
+
+The Lean build requires zero Mathlib dependencies (importing only Lean 4.36.0’s built-in
+Init.Grind.Ring and Init.Grind.Ordered), finishes in seconds, emits zero warnings, and
+confirms that all 35 audited theorems depend strictly on [propext, Classical.choice,
+Quot.sound]. The AST auditor confirms zero floating-point literals, zero float()/complex()
+calls, zero .evalf() calls, and zero numerical floating-point imports across src/exact_verify.py
+and tests/test_ising_strip.py.
+
+13
+
+(b) Walsh-Hadamard Spectrum of Kβ, 3 (β ≥ 0 Dichotomy)
+
+(a) Certified Dobrushin Regime vs. 2D Critical Boundary
+
+0.7
+
+Dobrushin window 2tanh|β| + 2tanh|γ| < 1
+2D Onsager critical curve sinh(2β)sinh(2γ) = 1
+
+Normalized eigenvalue (tanh β)|A|
+
+Spatial coupling |γ|
+
+0.6
+0.5
+0.4
+0.3
+( 15 , 15 )
+
+0.2
+
+v1 witness ( 101 , 101 )
+
+0.1
+0.0
+
+Exact ℚ-matrix
+
+0.0
+
+0.1
+
+0.2
+
+0.3
+
+0.4
+
+Temporal coupling |β|
+
+0.5
+
+0.6
+
+21 ): all μ > 0
+β > 0 (tanh β = + 221
+A
+21 ): odd |A| negative
+β < 0 (tanh β = − 221
+
+1.0
+
+0.7
+
+0.8
+0.6
+0.4
+0.2
+0.0
+|A|=0
+(mult 1)
+
+|A|=1
+(mult 4)
+
+|A|=2
+(mult 6)
+
+|A|=3
+(mult 4)
+
+|A|=4
+(mult 1)
+
+Figure 2: (a) Certified Dobrushin uniqueness window 2 tanh |β| + 2 tanh |γ| < 1 inside the
+2D Ising paramagnetic phase bounded by Onsager’s critical curve sinh(2β) sinh(2γ) = 1 [10],
+marking the rational certificate grid of Table 2. (b) Exact Walsh–Hadamard normalized
+eigenvalue spectrum (tanh β)|A| of Kβ,3 (dim 16), illustrating the sharp β ≥ 0 positivity versus
+β < 0 odd-character negativity dichotomy (Theorem 2.1).
+Related Formalized Work. Douglas, Hoback, Mei, and Nissim [4] formalized Glimm–
+Jaffe/OS axioms for the 4D Gaussian free field and initiated Lean 4 libraries for abstract
+reflection positivity and lattice gauge theory. Our work is complementary and narrower in
+physical scope: rather than abstract QFT axioms or Gaussian fields, it provides a completely
+self-contained, zero-Mathlib algebraic formalization and elementary finite-volume analytical
+proof for concrete interacting 2D Ising strips, including the exact Walsh–Hadamard dichotomy,
+constructive half-path quotient section, maximal abelian commutant, and universal Birkhoff–
+Hilbert tensorial wall.
+
+9
+
+Conclusion
+
+We have delivered a completely self-contained Version 2 reconstruction of ARR-2026-3NE8S0F70089P8PF:
+one scalar Dobrushin condition 2 tanh |β| + 2 tanh |γ| ≤ α < 1 yields a single positive mass
+lower bound chosen before the spatial width L for the OS-reconstructed transfer operator
+of finite open anisotropic Ising strips, while the universal Birkhoff–Hilbert tensorial wall
+(w)
+(∆(SL ) = 4|β|(L + 1) for every positive weight w) rigorously explains why naive standard-cone
+contraction fails as L → ∞. All algebraic pillars are checked in 35 zero-Mathlib Lean 4.36.0
+theorems and cross-verified in a 7-test zero-float exact rational/Sturm-interval Python/SymPy
+suite, with all analytical and physical scope limits stated transparently.
+
+A
+
+Inventory of Audited Zero-Mathlib Lean 4.36.0 Theorems
+
+To allow complete independent audit of the formalization boundary directly from this
+manuscript, Table 4 lists all 35 audited declarations in lean/AuditAxioms.lean (namespace
+IsingStrip, over an arbitrary field F or linearly ordered field F via Init.Grind.Ring and
+Init.Grind.Ordered).
+
+14
+
+Table 3: Exact formalization and verification boundary across all components of
+ARR-2026-3NE8S0F70089P8PF (v2).
+Mathematical Component
+
+Verification Layer
+
+Exact Artifact / Evidence
+
+Walsh–Hadamard expansion of Kβ,L & all-L β ≥ 0
+dichotomy (Thm. 2.1)
+Full-strip site/bond RP,
+ker CL,N , section EL,N ,
+TLOS ,
+QL -intertwining
+(Thms. 3.2–3.3)
+Birkhoff cross-ratio invariance, ∆ = 4|β|(L + 1), algebraic no-go (Thm. 4.1)
+Maximal abelian commutant A′L = AL , bulk invariance, real & complex decay
+(Thms. 6.1–6.2)
+Single-site tanh-addition
+contraction, r∗ ≤ α, rational witnesses (Lem. 5.1,
+Thm. 5.2)
+Perron–Frobenius,
+finite
+Glauber
+convergence,
+M → ∞ slab limit, 2k-th
+root spectral extraction
+
+Lean 4.36.0
+SymPy/Q
+
++
+
+7 Lean thms (IsingStripCore.lean); Suite 1
+(L = 0..3)
+
+Lean 4.36.0
+SymPy/Q
+
++
+
+12 Lean thms (IsingStripOS.lean); Suite 2
+brute-force strip path sums (L = 0, 1; N =
+1, 2)
+
+Lean 4.36.0
+SymPy/Q
+
++
+
+6 Lean thms (IsingStripOS.lean); Suite 3
+(4096 quadruples + arbitrary weights)
+
+Lean 4.36.0
+SymPy/Q
+
++
+
+6 Lean thms (IsingStripOS.lean); Suite 5
+symbolic commutant + exact complex decay
+
+Lean 4.36.0
+SymPy/Q
+
++
+
+4 Lean thms (IsingStripOS.lean); Suite 6
+(6-point Taylor-certified grid)
+
+Paper proof +
+SymPy/Q Sturm
+
+Full proof in Sec. 5; Suite 4 Sturm-isolated
+exact spectra (L = 0..3) confirming ρL < r∗
+
+References
+[1] Garrett Birkhoff. Extensions of Jentzsch’s theorem. Transactions of the American Mathematical Society, 85(1):219–227, 1957.
+[2] P. J. Bushell. Hilbert’s metric and positive contraction mappings in a Banach space. Archive
+for Rational Mechanics and Analysis, 52:330–338, 1973.
+[3] R. L. Dobrushin. The description of a random field by means of conditional probabilities
+and conditions of its regularity. Theory of Probability and Its Applications, 13(2):197–224,
+1968.
+[4] Michael R. Douglas, S. Hoback, A. Mei, and R. Nissim.
+arXiv:2603.15770, 2026.
+
+Formalization of QFT.
+
+[5] Lluis Eriksson. Congruence rigidity and the fusion bound: What a positive weight
+can and cannot do to the spectrum of a transfer kernel. AIRR.SCIENCE Record
+ARR-2026-7S1XA3PZEB9QM8FQ, 2026.
+[6] Lluis Eriksson. A machine-checked thermodynamic limit for local lattice gauge Gibbs states.
+AIRR.SCIENCE Record ARR-2026-5SGNYDASRB9V9VF9 (v2), 2026.
+[7] Lluis Eriksson. The quotient that is not the identity: A machine-checked degenerate
+reflection pairing and its Gelfand–Naimark–Segal quotient. AIRR.SCIENCE Record
+ARR-2026-2TBRDN2DE598KSXD, 2026.
+[8] Lluis Eriksson. The reconstructed theory has one mass: A self-contained volume-uniform
+spectral gap, exact Gibbs identification, and standalone Lean 4 verification for the finiteextent Ising slice. AIRR.SCIENCE Record ARR-2026-1PEAQQ7JWA8X19W4 (v2), 2026.
+[9] Sacha Friedli and Yvan Velenik. Statistical Mechanics of Lattice Systems: A Concrete
+Mathematical Introduction. Cambridge University Press, 2017.
+15
+
+Table 4: All 35 audited Lean 4.36.0 theorem declarations in IsingStripCore.lean (1–7) and
+IsingStripOS.lean (8–35). All depend strictly on [propext,Classical.choice,Quot.sound].
+# Declaration (IsingStrip.*)
+
+Formalized Statement (Concise Signature)
+
+1 walshChar_sq
+2 prodBondKernel_symm
+3 prodBondKernel_pos
+4 prodBondKernel_walsh_expansion
+5 prodBondKernel_quad_nonneg
+6 prodBondKernel_neg_witness_exact
+7 prodBondKernel_neg_witness_lt_zero
+
+∀k, A, σ : χA (σ)2 = 1
+∀c, s, k, σ, τ : Kc,s,k (σ, τ ) = Kc,s,k (τ, σ)
+|s| < c =⇒ Kc,s,k
+P (σ, τ ) > 0 for all k, σ, τ
+Kc,s,k (σ, τ ) =
+wc,s (A)χA (σ)χA (τ ) for all k ∈ N
+AP
+c ≥ 0 ∧ s ≥ 0 =⇒
+u(σ)Kc,s,k (σ, τ )u(τ ) ≥ 0
+σ,τ
+P
+L
+σ
+K
+(σ,
+τ
+)τ
+0
+0
+c,s,L+1
+σ,τ
+P = 4s(4c) for all L ∈ N
+c > 0 ∧ s < 0 =⇒
+σ K
+(σ, τ )τ0 < 0
+σ,τ 0 c,s,L+1
+
+8 siteReflPairing_eq_siteForm_collapse
+9 siteReflPairing_self_nonneg
+10 siteReflPairing_null_iff_collapse_zero
+11 collapse_sectionMap_right_inv
+12 sectionMap_injective
+13 bondReflPairing_eq_bondForm_collapse
+14 bondReflPairing_gram_nonneg
+15 transferOp_forced_unique
+16 qDress_isometry
+17 qDress_intertwines_transferOp
+18 qDress_intertwines_transferOp_pow
+19 os_multistep_measure_pairing
+
+⟨H1 , H2 ⟩OS
+site = ⟨CH1 , CH2 ⟩site
+(∀σ, wσ ≥ 0) =⇒ ⟨H, H⟩OS
+site ≥ 0
+(∀σ, wσ > 0) =⇒ (⟨H, H⟩OS
+site = 0 ⇐⇒ CH = 0)
+(∀σ, wxhalf
+̸= 0) =⇒ C(Ex0 u) = u
+0 ,σ
+Ex0 u = Ex0 v =⇒ u = v
+⟨H1 , H2 ⟩OS
+= ⟨CH1 , CH2 ⟩bond
+bondP
+K ⪰ 0 =⇒
+c c ⟨Hi , Hj ⟩OS
+bond ≥ 0
+i,j i j
+(∀u, v, ⟨u, T v⟩site = ⟨u, v⟩bond ) ⇐⇒ T = KDw
+⟨Qu, Qv⟩Eucl = ⟨u, v⟩site for wσ = s2w,σ
+Q(T OS v) = S(Qv)
+Q((T OS )n v) = S n (Qv) for all n ∈ N
+⟨u, (T OS )n v⟩site = ⟨Qu, S n Qv⟩Eucl
+
+20 crossRatio_diag_congruence_inv
+21 spin_cross_term_bound
+22 spin_sum_cross_bound
+
+CR(ai Kij bj ) = CR(K) for all nonzero a, b
+|(s1 − s2 )(t1 − t2 )| ≤ 4 for si , ti ∈ {±1}
+Pk−1
+| j=0 (σj − σj′ )(τj − τj′ )| ≤ 4k
+
+23 antipodal_cross_attains_max
+
+Pk−1
+
+24 birkhoffCoeff_one_sub_bound
+25 birkhoff_tensorial_wall_nogo
+
+1
+x ≥ 0 ∧ E ≥ 1 + 2x =⇒ 1 − E−1
+≤ 1+x
+E+1
+b > 0 ∧ c < kb(1 − c) ∧ E ≥ 1 + 2kb =⇒ E−1
+>c
+E+1
+
+26 commutant_diag_eq_diag
+27 vacuum_bulk_invariance
+28 projected_pow_identity
+29 offdiag_connected_decay_all_n
+30 real_connected_decay_all_n
+31 complex_connected_decay_all_n
+
+(∀f, ADf = Df A) ⇐⇒ (∀i ̸= j, Aij = 0)
+⟨Ω, v⟩ = 0 =⇒ ⟨Ω, T v⟩ = 0
+T n v − ⟨Ω, v⟩Ω = (T − PΩ )n (v − ⟨Ω, v⟩Ω)
+(⟨u, T n v⟩ − ⟨u, Ω⟩⟨Ω, v⟩)2 ≤ r2n ∥u∥2 ∥v∥2
+|⟨v, T n v⟩ − ⟨Ω, v⟩2 | ≤ ∥v∥2 rn (∀n ∈ N)
+|⟨z, T n z⟩C − |⟨Ω, z⟩C |2 | ≤ (∥u∥2 + ∥w∥2 )rn
+
+32 dobrushin_single_site_tanh_contraction
+
+|a| ≤ 1 ∧ |b| < 1 =⇒
+
+j=0
+
+33 dobrushin_rate_le_alpha
+34 nonvacuity_witness_tenth
+35 nonvacuity_exact_rational_matrix_benchmark
+
+(1 − (−1))(1 − (−1)) = 4k
+
+a−b
+1 a+b
+|
+− 1−ab
+| ≤ |b|
+2 1+ab
+2tβ
+0 ≤ tβ , tγ ∧ 2tβ + 2tγ ≤ α < 1 =⇒ 0 ≤ 1−2t
+γ
+1
+0 ≤ tβ , tγ ≤ 10
+=⇒ 2tβ + 2tγ ≤ 25 ∧ r∗ ≤ 14
+21
+34481
+tβ = 221
+, tγ = 354481
+⇒ r∗ ≤ 41
+
+16
+
+≤α
+
+[10] Lars Onsager. Crystal statistics. I. A two-dimensional model with an order-disorder
+transition. Physical Review, 65:117–149, 1944.
+[11] Konrad Osterwalder and Robert Schrader. Axioms for Euclidean Green’s functions. Communications in Mathematical Physics, 31:83–112, 1973.
+[12] Konrad Osterwalder and Robert Schrader. Axioms for Euclidean Green’s functions II.
+Communications in Mathematical Physics, 42:281–305, 1975.
+[13] Konrad Osterwalder and Erhard Seiler. Gauge field theories on a lattice. Annals of Physics,
+110:440–471, 1978.
+[14] Barry Simon. The Statistical Mechanics of Lattice Gases, Volume I. Princeton University
+Press, 1993.
+
+17
+
+

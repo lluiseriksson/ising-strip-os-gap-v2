@@ -1,0 +1,665 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=0.95in,left=1.08in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{microtype}
+\usepackage{enumitem}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=blue!60!black,urlcolor=blue!60!black]{hyperref}
+\newcommand{\lref}[1]{{\footnotesize\nolinkurl{#1}}}
+\emergencystretch=1.5em
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Cov}{\operatorname{Cov}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\osc}{\operatorname{osc}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\End}{\operatorname{End}}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\Eucl}{\mathrm{Eucl}}
+\newcommand{\site}{\mathrm{site}}
+\newcommand{\bond}{\mathrm{bond}}
+\newcommand{\OS}{\mathrm{OS}}
+
+\title{\bfseries The Reconstructed Theory Has One Mass:\\
+Self-Contained Strip Osterwalder--Schrader Reconstruction,\\
+Maximal Abelian Bulk Dissipation, Birkhoff--Hilbert Tensorial Obstruction,\\
+and Uniform Dobrushin Transfer Gap for Finite Anisotropic Ising Strips}
+
+\author{%
+  Lluis Eriksson\\[3pt]
+  \small Independent Researcher, \"Ostersund, Sweden\\[-1pt]
+  \small \texttt{editor@airr.science}
+}
+
+\date{8 December 2026 \quad(\texttt{ARR-2026-3NE8S0F70089P8PF}, Version 2)}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We present a completely self-contained mathematical proof, a standalone zero-Mathlib Lean~4.36.0 algebraic formalization (35 audited theorems), and an AST-audited zero-float exact rational/symbolic Python/SymPy verification suite (7/7 \texttt{pytest -W error}) establishing a volume-uniform Osterwalder--Schrader (OS) transfer gap for anisotropic two-dimensional $\mathbb{Z}_2$ Ising models on open rectangular strips $\{0,\dots,L\}\times\{0,\dots,M\}$. This Version~2 upgrade of \texttt{ARR-2026-3NE8S0F70089P8PF} replaces Version~1's summary of unprinted external repositories with complete proofs and four distinct, self-contained theorem packages:
+(i)~\emph{Exact Walsh--Hadamard spectral diagonalization of the product bond kernel $K_{\beta,L}$}, proving inductively for every spatial width $L\ge 0$ that $K_{\beta,L}\succeq 0$ if and only if $\beta\ge 0$, with an explicit all-$L$ single-spin negative eigenstate witness $u_-(\sigma)=\sigma_0$ evaluating to $4^{L+1}(\cosh\beta)^L\sinh\beta<0$ at every $\beta<0$;
+(ii)~\emph{Full-strip multi-step Gibbs reflection positivity and constructive quotient identification}, proving directly on the $(2N+1)$- and $(2N+2)$-slice strip Gibbs measures that site reflection positivity holds for all $\beta,\gamma\in\R$, bond reflection positivity holds if and only if $\beta\ge 0$, the OS null space equals $\ker(C_{L,N})$ for the explicit half-path boundary-collapse operator $C_{L,N}$, a constructive right-inverse section $E_{L,N}$ yields $\F^{\Omega_{L,N}^+}/\ker(C_{L,N})\cong \F^{\Sigma_L}$, and the uniquely forced OS transfer operator $T_L^{\OS}=K_{\beta,L}D_{w_{\gamma,L}}$ is intertwined isometrically via $Q_L=D_{\sqrt{w_{\gamma,L}}}$ with $S_L=D_{\sqrt{w_{\gamma,L}}}K_{\beta,L}D_{\sqrt{w_{\gamma,L}}}$ across all multi-step powers;
+(iii)~\emph{Complete algebraic proof of the Birkhoff--Hilbert projective-diameter tensorial wall} (upgrading Version~1's $L\le 8$ numerical check to a universal theorem), proving that for every $L\ge 0$, every $\beta\in\R$, and \emph{every} strictly positive spatial weight $w:\Sigma_L\to(0,\infty)$, diagonal congruence preserves all cross-ratios identically, $\Delta(S_L)=\Delta(K_{\beta,L})=4|\beta|(L+1)$ (attained explicitly by the antipodal quadruple), $\kappa_L=\tanh(|\beta|(L+1))$, and $1-\kappa_L\le (1+|\beta|(L+1))^{-1}\to 0$, rigorously ruling out any standard-cone Birkhoff route to a volume-uniform gap; and
+(iv)~\emph{A self-contained finite-volume Lyapunov--Dobrushin strip contraction proof} inside $2\tanh|\beta|+2\tanh|\gamma|\le\alpha<1$ yielding $\|\hat T_L-|\hat\Omega_L\rangle\langle\hat\Omega_L|\|_{\op}\le \rho_-(\beta,\gamma)\le r_*(\beta,\gamma):=\frac{2\tanh|\beta|}{1-2\tanh|\gamma|}\le\alpha<1$ uniformly in $L\ge 0$, paired with a proof that the slice multiplication algebra $\mathcal{A}_L$ is maximal abelian ($\mathcal{A}_L'=\mathcal{A}_L$) and that bulk dissipation gives factor-2-free complex boundary-vector connected correlation decay $|\langle z,\hat T_L^n z\rangle - |\langle\hat\Omega_L,z\rangle|^2|\le \|z\|^2 r_*^n$ for every $n\in\N$.
+We explicitly delineate the exact formalization boundary between the zero-Mathlib Lean~4.36.0 ordered-field theorems (printed verbatim in Appendix~\ref{app:lean}) and the real-analysis steps proved on paper and cross-checked in exact rational/Sturm-interval arithmetic, and explicitly disclaim infinite-volume operators, continuum limits, Wightman reconstructions, and Yang--Mills mass-gap claims.
+\end{abstract}
+
+\medskip
+\noindent\textbf{Keywords:} Osterwalder--Schrader reconstruction; Ising strip transfer matrix; reflection positivity; Walsh--Hadamard factorization; Dobrushin uniqueness; Birkhoff--Hilbert projective metric; maximal abelian commutant; Lean~4 formal verification.
+
+\noindent\textbf{Artifact Repository:} \url{https://github.com/lluiseriksson/ising-strip-os-gap-v2} (MIT license, tag \texttt{v1.0.0}).
+
+\section{Introduction, Context, and Formalization Boundary}
+\label{sec:intro}
+
+In Euclidean lattice field theory and statistical mechanics, Osterwalder--Schrader (OS) reconstruction~\cite{OS1973,OS1975,OsterwalderSeiler1978} and Dobrushin high-temperature uniqueness~\cite{Dobrushin1968,Simon1993,FriedliVelenik2017} operate in structurally different frameworks. Reflection positivity is a quadratic positivity property of a reflected Euclidean Gibbs measure that constructs a physical Hilbert space as a quotient by null observables together with a positive self-adjoint transfer operator. Dobrushin comparison is a single-site conditional oscillation estimate that yields exponential decay of measure-level covariances. Composing the two in a concrete interacting lattice family requires showing that: (1)~the reflected Gibbs measure itself is reflection positive without postulating positivity; (2)~the OS null space and physical quotient are identified explicitly without hidden degeneracies; (3)~the operator forced by the site and bond reflection forms is intertwined with the symmetrised transfer matrix; and (4)~a \emph{single} positive mass lower bound $m>0$ chosen \emph{before} the spatial strip width $L\in\N$ controls the projected operator norm $\|\hat T_L - |\hat\Omega_L\rangle\langle\hat\Omega_L|\|_{\op}\le e^{-m}$ for every $L\ge 0$.
+
+\subsection{Resolution of Version 1 Deficiencies and Distinction from Companion Work}
+
+Version~1 of \texttt{ARR-2026-3NE8S0F70089P8PF} summarized a Lean~4.29/Mathlib composition housed in unprinted external repositories, treated the Birkhoff projective-diameter obstruction only via finite-$L$ numerical checks ($L=2,\dots,8$), omitted the complete analytical proof of the Dobrushin uniform gap, left the complex-observable decay corollary unproved, and did not print its Lean theorem signatures. This Version~2 manuscript is completely self-contained: every theorem is proved in full in the text, backed by a standalone zero-Mathlib Lean~4.36.0 development (35 audited theorems) and a zero-float exact rational/symbolic Python/SymPy suite (7/7 \texttt{pytest -W error}).
+
+It is also important to clarify the relation to our companion AIRR.SCIENCE papers. The companion record \texttt{ARR-2026-1PEAQQ7JWA8X19W4} (v2)~\cite{Eriksson2026SliceGap} focuses on the single-slice transfer operator, odd-$N$ entrywise positive-cone denominator floors for normalized Gibbs expectations, Doob $h$-transform Markov susceptibility ceilings, and the doubly-extended slab bulk limit ($M_1,M_2\to\infty$). Other companion records study local lattice-gauge thermodynamic limits via Koteck\'y--Preiss cluster expansions~\cite{Eriksson2026LatticeGibbs}, abstract degenerate GNS quotients~\cite{Eriksson2026Quotient}, and spectral congruence rigidity~\cite{Eriksson2026Congruence}. By contrast, the present paper stands on four distinct pillars specific to the open rectangular Ising strip:
+\begin{enumerate}[leftmargin=*,itemsep=2pt]
+  \item \textbf{Inductive all-$L$ Walsh--Hadamard diagonalization of $K_{\beta,L}$} (Section~\ref{sec:walsh}): proving $\beta\ge 0\iff K_{\beta,L}\succeq 0$ across all $2^{L+1}$ characters with an exact closed-form negative witness $4^{L+1}(\cosh\beta)^L\sinh\beta<0$ for every $L\ge 0$ and $\beta<0$;
+  \item \textbf{Multi-step rectangular-strip Gibbs reflection positivity and constructive right-inverse quotient section} (Section~\ref{sec:strip-os}): distinguishing site reflection positivity (unconditional for all $\beta,\gamma\in\R$) from bond reflection positivity ($\iff\beta\ge 0$) directly on the full $(2N+1)$- and $(2N+2)$-slice strip sums, constructing an explicit section $E_{L,N}$ with $C_{L,N}\circ E_{L,N}=\id$, and proving exact multi-step intertwining $Q_L (T_L^{\OS})^n = S_L^n Q_L$;
+  \item \textbf{Complete universal proof of the Birkhoff--Hilbert projective-diameter tensorial wall} (Section~\ref{sec:birkhoff}): proving for \emph{all} $L\ge 0$, \emph{all} $\beta\in\R$, and \emph{arbitrary} strictly positive weights $w>0$ that $\Delta(S_L)=\Delta(K_{\beta,L})=4|\beta|(L+1)$ and $\kappa_L=\tanh(|\beta|(L+1))\to 1$, with an exact algebraic no-go threshold $L+1 > \frac{c}{|\beta|(1-c)}$;
+  \item \textbf{Elementary Lyapunov--Dobrushin finite-slab contraction, maximal abelian commutant, and factor-2-free complex decay} (Sections~\ref{sec:dobrushin}--\ref{sec:commutant}): a completely elementary, coupling-free Lyapunov proof of $\|\hat T_L-P_{\hat\Omega_L}\|_{\op}\le \rho_-(\beta,\gamma)\le r_*(\beta,\gamma)\le\alpha<1$, combined with $\mathcal{A}_L'=\mathcal{A}_L$ and exact real/complex connected correlation decay without a factor-of-2 loss.
+\end{enumerate}
+
+\begin{remark}[Exact Formalization Boundary and Scope Disclaimers]
+\label{rem:boundary}
+To prevent any overstatement of mechanization, we separate every step into two strictly audited layers (summarized in Table~\ref{tab:boundary} and Appendix~\ref{app:lean}):
+\begin{itemize}[leftmargin=*,itemsep=2pt]
+  \item \textbf{[Lean 4.36.0 — Zero Mathlib]:} All 35 finite-dimensional, inductive, and linearly-ordered-field theorems across \lref{IsingStripCore.lean} and \lref{IsingStripOS.lean} (Walsh--Hadamard expansion for all $L\in\N$, $\beta\ge 0$ positivity and $\beta<0$ negative witness, full-strip site/bond factorization, null-space equivalence, right-inverse section, unique forced $T_L^{\OS}$, isometric $Q_L$-intertwining for all $n\in\N$, cross-ratio congruence invariance, spin cross-difference bound $\le 4(L+1)$ and antipodal attainment, Birkhoff algebraic no-go theorem, maximal abelian commutant $\mathcal{A}_L'=\mathcal{A}_L$, bulk invariance, real/complex/off-diagonal connected decay for all $n\in\N$, Dobrushin $\tanh$-addition contraction $\frac{|b|(1-a^2)}{1-a^2b^2}\le |b|$, sharp rate $r_*\le\alpha$, and rational non-vacuity witnesses). Every Lean theorem compiles with \lref{-DwarningAsError=true}, zero \lref{sorry}, zero \lref{native_decide}, and axioms strictly within \lref{[propext, Classical.choice, Quot.sound]}.
+  \item \textbf{[Paper Proof + Exact Zero-Float SymPy/$\Q$]:} Real-analysis steps requiring transcendental functions ($\exp$, $\cosh$, $\sinh$, $\tanh$, $\log$) and completeness of $\R$ (Perron--Frobenius existence of $(\lambda_L,\hat\Omega_L)$, finite-state Glauber convergence $\Pi_{\mathrm{sweep}}^s G\to\E[G\mid X_0]$, $M\to\infty$ slab convergence at fixed $L$, and $2k$-th root spectral radius extraction) are proved completely on paper in Section~\ref{sec:dobrushin} and cross-checked with zero floating-point operations at exact rational/Sturm-isolated benchmarks ($L=0,1,2,3$) in \texttt{src/exact\_verify.py}.
+\end{itemize}
+\textbf{Explicit Non-Claims:} All results concern \emph{finite} open spatial strips $\{0,\dots,L\}$ inside the high-temperature Dobrushin window $2\tanh|\beta|+2\tanh|\gamma|\le\alpha<1$. This work does \emph{not} construct an infinite-volume measure or transfer operator, does \emph{not} take a continuum limit, does \emph{not} establish relativistic Wightman axioms or a particle mass shell, does \emph{not} establish a noncommutative commutant theorem, and makes \emph{no} claim regarding the 4D continuum Yang--Mills mass-gap problem.
+\end{remark}
+
+\section{The Open Anisotropic Ising Strip and Exact Walsh--Hadamard Factorization}
+\label{sec:walsh}
+
+Fix a spatial index $L\in\N=\{0,1,2,\dots\}$, representing an open spatial chain of $L+1$ sites $\{0,1,\dots,L\}$. Define the finite spatial slice configuration space
+\begin{equation}
+  \Sigma_L := \{-1,+1\}^{L+1}, \qquad |\Sigma_L| = 2^{L+1}.
+\end{equation}
+For real couplings $\beta,\gamma\in\R$ (temporal coupling $\beta$, spatial coupling $\gamma$), the open-chain spatial slice weight and temporal bond kernel are defined for $\sigma,\tau\in\Sigma_L$ by
+\begin{equation}
+  w_{\gamma,L}(\sigma) := \prod_{j=0}^{L-1} \exp(\gamma\,\sigma_j\sigma_{j+1}) > 0,
+  \qquad
+  K_{\beta,L}(\sigma,\tau) := \prod_{j=0}^{L} \exp(\beta\,\sigma_j\tau_j) > 0,
+  \label{eq:weights}
+\end{equation}
+with the empty product at $L=0$ equal to $1$ ($w_{\gamma,0}(\sigma)=1$). For any temporal horizon $M\in\N$ and path $X=(X_0,\dots,X_M)\in\Sigma_L^{M+1}$ on the open rectangular strip $\{0,\dots,L\}\times\{0,\dots,M\}$, the unnormalized Gibbs path weight is
+\begin{equation}
+  W_{L,M}(X) := \left(\prod_{t=0}^{M} w_{\gamma,L}(X_t)\right) \left(\prod_{t=0}^{M-1} K_{\beta,L}(X_t,X_{t+1})\right) > 0.
+  \label{eq:gibbs-weight}
+\end{equation}
+Notice that~\eqref{eq:weights}--\eqref{eq:gibbs-weight} define only positive scalar weights on spin configurations; no Hilbert space or transfer operator is built into the definition.
+
+For each subset $A\subseteq\{0,\dots,L\}$, define the Walsh--Hadamard character $\chi_A:\Sigma_L\to\{-1,+1\}$ by $\chi_A(\sigma):=\prod_{j\in A}\sigma_j$ (with $\chi_\emptyset\equiv 1$). Because $\sigma_j\tau_j\in\{-1,+1\}$, the identity $\exp(\beta\sigma_j\tau_j)=\cosh\beta + \sinh\beta\,\sigma_j\tau_j$ is exact.
+
+\begin{theorem}[Exact Walsh--Hadamard Diagonalization and Sharp Positivity Dichotomy of $K_{\beta,L}$]
+\label{thm:walsh}
+Let $L\in\N$, $\beta\in\R$, $c=\cosh\beta>0$, and $s=\sinh\beta\in\R$.
+\begin{enumerate}[leftmargin=*,itemsep=2pt]
+  \item \emph{(Exact Character Expansion; Lean: \lref{prodBondKernel_walsh_expansion}).} For all $\sigma,\tau\in\Sigma_L$,
+  \begin{equation}
+    K_{\beta,L}(\sigma,\tau) = \sum_{A\subseteq\{0,\dots,L\}} c^{L+1-|A|} s^{|A|}\,\chi_A(\sigma)\chi_A(\tau).
+    \label{eq:walsh-exp}
+  \end{equation}
+  In the orthonormal character basis $\hat\chi_A := 2^{-(L+1)/2}\chi_A$ of $\C^{\Sigma_L}$, $K_{\beta,L}$ is strictly diagonal with exact eigenvalues
+  \begin{equation}
+    \mu_A(\beta,L) = (2\cosh\beta)^{L+1-|A|}(2\sinh\beta)^{|A|} = (2\cosh\beta)^{L+1}(\tanh\beta)^{|A|}.
+    \label{eq:walsh-eig}
+  \end{equation}
+  \item \emph{(Sharp $\beta\ge 0$ Dichotomy; Lean: \lref{prodBondKernel_quad_nonneg}, \lref{prodBondKernel_neg_witness_exact}, \lref{prodBondKernel_neg_witness_lt_zero}).} The matrix $K_{\beta,L}$ is positive semidefinite on $\C^{\Sigma_L}$ if and only if $\beta\ge 0$ (strictly positive definite iff $\beta>0$; rank~$1$ iff $\beta=0$). For every $\beta<0$ and every $L\ge 0$, the single-spin witness $u_-(\sigma):=\sigma_0$ is an exact eigenvector of $K_{\beta,L}$ with strictly negative Rayleigh sum
+  \begin{equation}
+    \sum_{\sigma,\tau\in\Sigma_L} u_-(\sigma)\,K_{\beta,L}(\sigma,\tau)\,u_-(\tau) = 4^{L+1}(\cosh\beta)^L\sinh\beta < 0.
+    \label{eq:neg-witness}
+  \end{equation}
+  \item \emph{(Uncoupled Strip Gap).} At $\gamma=0$ and $\beta\ge 0$, the normalized transfer operator $\hat T_L = (2\cosh\beta)^{-(L+1)}K_{\beta,L}$ has Perron vector $\hat\Omega_L = \hat\chi_\emptyset$ and exact spectral ratio $\lambda_2(L)/\lambda_1(L) = \tanh\beta$ independent of $L$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For~(1), expand the product $\prod_{j=0}^L(c + s\sigma_j\tau_j)$ by induction on $k=L+1$: the base case $k=0$ is $1=1$, and multiplying the inductive expansion for $\{1,\dots,L\}$ by $(c + s\sigma_0\tau_0)$ splits subsets $A\subseteq\{0,\dots,L\}$ according to $0\notin A$ (contributing $c$) and $0\in A$ (contributing $s\sigma_0\tau_0$), yielding~\eqref{eq:walsh-exp}. Since $\sum_{\sigma\in\Sigma_L}\chi_A(\sigma)\chi_B(\sigma) = 2^{L+1}\delta_{A,B}$, the basis $\{\hat\chi_A\}$ is orthonormal and $(K_{\beta,L}\hat\chi_B)(\sigma) = 2^{L+1}c^{L+1-|B|}s^{|B|}\hat\chi_B(\sigma) = \mu_B(\beta,L)\hat\chi_B(\sigma)$.
+
+For~(2), if $\beta\ge 0$ then $c>0$ and $s\ge 0$, so for every $u\in\C^{\Sigma_L}$,
+\[
+  \langle u, K_{\beta,L} u\rangle = \sum_{A\subseteq\{0,\dots,L\}} c^{L+1-|A|} s^{|A|} \Big|\sum_{\sigma\in\Sigma_L}\chi_A(\sigma)u(\sigma)\Big|^2 \ge 0.
+\]
+If $\beta>0$ then every $\mu_A>0$; if $\beta=0$ then $\mu_\emptyset=2^{L+1}$ and $\mu_A=0$ for $A\ne\emptyset$. Conversely, if $\beta<0$ then $s=\sinh\beta<0$, and for $u_-=\chi_{\{0\}}$, orthogonality gives $\sum_\sigma \chi_A(\sigma)u_-(\sigma) = 2^{L+1}\delta_{A,\{0\}}$, so $\langle u_-, K_{\beta,L}u_-\rangle = (2^{L+1})^2 c^L s = 4^{L+1}(\cosh\beta)^L\sinh\beta < 0$ for every $L\ge 0$. Statement~(3) follows immediately from~\eqref{eq:walsh-eig} because the second-largest eigenvalue occurs at $|A|=1$.
+\end{proof}
+
+\section{Full-Strip Gibbs Reflection Positivity, Constructive Quotient, and OS Transfer Intertwining}
+\label{sec:strip-os}
+
+Fix a spatial index $L\in\N$ and a half-strip temporal depth $N\in\N$. Let $\Omega_{L,N}^+ := \Sigma_L^{N+1}$ be the space of half-strip paths $(X_0,\dots,X_{N-1},\sigma)$, where $x=(X_0,\dots,X_{N-1})\in\Sigma_L^N$ denotes the $p=|\Sigma_L|^N$ past slices and $\sigma=X_N\in\Sigma_L$ denotes the terminal boundary slice. Define the strictly positive half-strip Gibbs weight
+\begin{equation}
+  W_{L,N}^{\mathrm{half}}(x,\sigma) := \prod_{t=0}^{N-1} w_{\gamma,L}(X_t)\,K_{\beta,L}(X_t,X_{t+1}) > 0,
+\end{equation}
+with $X_N:=\sigma$ and the empty product at $N=0$ equal to~$1$.
+Notice that a full $(2N+1)$-slice strip path $(x,\sigma,\tilde y)\in\Sigma_L^{2N+1}$ (where $\tilde y=(Y_{N-1},\dots,Y_0)$ is the time-reversal of $y=(Y_0,\dots,Y_{N-1})$) has exact Gibbs weight
+\begin{equation}
+  W_{L,2N}(x,\sigma,\tilde y) = W_{L,N}^{\mathrm{half}}(x,\sigma)\,w_{\gamma,L}(\sigma)\,W_{L,N}^{\mathrm{half}}(y,\sigma),
+  \label{eq:site-factor}
+\end{equation}
+and a full $(2N+2)$-slice strip path $(x,\sigma,\tau,\tilde y)\in\Sigma_L^{2N+2}$ reflected across the central temporal bond $(N,N+1)$ has exact Gibbs weight
+\begin{equation}
+  W_{L,2N+1}(x,\sigma,\tau,\tilde y) = W_{L,N}^{\mathrm{half}}(x,\sigma)\,w_{\gamma,L}(\sigma)\,K_{\beta,L}(\sigma,\tau)\,w_{\gamma,L}(\tau)\,W_{L,N}^{\mathrm{half}}(y,\tau).
+  \label{eq:bond-factor}
+\end{equation}
+
+\begin{definition}[Boundary-Collapse Map, Reflected Strip Forms, and Constructive Section]
+\label{def:collapse}
+Over $\F\in\{\R,\C\}$, define the \emph{boundary-collapse map} $C_{L,N}:\F^{\Omega_{L,N}^+}\to\F^{\Sigma_L}$ by
+\begin{equation}
+  (C_{L,N}F)(\sigma) := \sum_{x\in\Sigma_L^N} F(x,\sigma)\,W_{L,N}^{\mathrm{half}}(x,\sigma).
+\end{equation}
+For half-path observables $F,G\in\F^{\Omega_{L,N}^+}$, define the full-strip \emph{site-reflected} and \emph{bond-reflected} Gibbs sesquilinear pairings:
+\begin{align}
+  \langle F, G\rangle_{\site}^{\OS} &:= \sum_{x,y\in\Sigma_L^N}\sum_{\sigma\in\Sigma_L} \overline{F(x,\sigma)}\,G(y,\sigma)\,W_{L,2N}(x,\sigma,\tilde y), \\
+  \langle F, G\rangle_{\bond}^{\OS} &:= \sum_{x,y\in\Sigma_L^N}\sum_{\sigma,\tau\in\Sigma_L} \overline{F(x,\sigma)}\,G(y,\tau)\,W_{L,2N+1}(x,\sigma,\tau,\tilde y).
+\end{align}
+On boundary vectors $u,v\in\F^{\Sigma_L}$, define the boundary site inner product and bond form:
+\begin{align}
+  \langle u,v\rangle_{\site} &:= \sum_{\sigma\in\Sigma_L} w_{\gamma,L}(\sigma)\,\overline{u(\sigma)}\,v(\sigma),\\
+  \langle u,v\rangle_{\bond} &:= \sum_{\sigma,\tau\in\Sigma_L} \overline{u(\sigma)}\,w_{\gamma,L}(\sigma)\,K_{\beta,L}(\sigma,\tau)\,w_{\gamma,L}(\tau)\,v(\tau).
+\end{align}
+Fix a reference past path $\bar x\in\Sigma_L^N$ (e.g., all spins $+1$). Define the \emph{constructive right-inverse section} $E_{L,N}:\F^{\Sigma_L}\to\F^{\Omega_{L,N}^+}$ by
+\begin{equation}
+  (E_{L,N}u)(x,\sigma) := \begin{cases}
+    u(\sigma)/W_{L,N}^{\mathrm{half}}(\bar x,\sigma) & \text{if } x=\bar x,\\
+    0 & \text{otherwise.}
+  \end{cases}
+\end{equation}
+\end{definition}
+
+\begin{theorem}[Full-Strip Reflection Positivity, Exact Null-Space Identification, and Constructive Quotient]
+\label{thm:strip-os}
+Let $L,N\in\N$ and $\beta,\gamma\in\R$.
+\begin{enumerate}[leftmargin=*,itemsep=2pt]
+  \item \emph{(Exact Factorization and Unconditional Site RP; Lean: \lref{siteReflPairing_eq_siteForm_collapse}, \lref{siteReflPairing_self_nonneg}).} For all $F,G\in\F^{\Omega_{L,N}^+}$,
+  \begin{equation}
+    \langle F,G\rangle_{\site}^{\OS} = \langle C_{L,N}F,\, C_{L,N}G\rangle_{\site},
+    \qquad
+    \langle F,G\rangle_{\bond}^{\OS} = \langle C_{L,N}F,\, C_{L,N}G\rangle_{\bond}.
+    \label{eq:os-factor}
+  \end{equation}
+  In particular, the site-reflected Gram matrix $\sum_{i,j}\overline{c_i}c_j\langle F_i,F_j\rangle_{\site}^{\OS} = \langle C_{L,N}F_c, C_{L,N}F_c\rangle_{\site}\ge 0$ (where $F_c=\sum_i c_i F_i$) is positive semidefinite for \emph{all} $\beta,\gamma\in\R$.
+  \item \emph{(Bond-Reflected Gibbs Gram Positivity Dichotomy; Lean: \lref{bondReflPairing_eq_bondForm_collapse}, \lref{bondReflPairing_gram_nonneg}).} If $\beta\ge 0$, then for every finite family $F_1,\dots,F_r\in\C^{\Omega_{L,N}^+}$ and $c_1,\dots,c_r\in\C$,
+  \begin{align}
+    \sum_{i,j=1}^r \overline{c_i}c_j\langle F_i,F_j\rangle_{\bond}^{\OS}
+    &= \sum_{A\subseteq\{0,\dots,L\}} (\cosh\beta)^{L+1-|A|}(\sinh\beta)^{|A|} \nonumber\\
+    &\qquad\qquad\times\Big|\sum_{\sigma\in\Sigma_L} w_{\gamma,L}(\sigma)\chi_A(\sigma)(C_{L,N}F_c)(\sigma)\Big|^2 \ge 0.
+  \end{align}
+  Conversely, for every $\beta<0$, choosing $F:=E_{L,N}(w_{\gamma,L}^{-1}u_-)$ yields $\langle F,F\rangle_{\bond}^{\OS}=4^{L+1}(\cosh\beta)^L\sinh\beta<0$.
+  \item \emph{(OS Null Space and Constructive Quotient Equivalence; Lean: \lref{siteReflPairing_null_iff_collapse_zero}, \lref{collapse_sectionMap_right_inv}, \lref{sectionMap_injective}).} The OS null space satisfies $\mathcal{N}_{L,N}^{\OS}:=\{F\in\F^{\Omega_{L,N}^+}:\langle F,F\rangle_{\site}^{\OS}=0\} = \ker(C_{L,N})$. Moreover $C_{L,N}\circ E_{L,N}=\id_{\F^{\Sigma_L}}$, so $C_{L,N}$ is surjective, $E_{L,N}$ is injective, $\dim\ker(C_{L,N})=|\Sigma_L|^{N+1}-|\Sigma_L|$, and $C_{L,N}$ descends to an isometric isomorphism of inner-product spaces:
+  \begin{equation}
+    \big(\F^{\Omega_{L,N}^+}/\ker(C_{L,N}),\,\langle\cdot,\cdot\rangle_{\site}^{\OS}\big) \;\xrightarrow{\;\sim\;}\; \big(\F^{\Sigma_L},\,\langle\cdot,\cdot\rangle_{\site}\big).
+  \end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Substituting~\eqref{eq:site-factor} and~\eqref{eq:bond-factor} into Definition~\ref{def:collapse} and interchanging the finite sums over $x,y\in\Sigma_L^N$ with $\sigma,\tau\in\Sigma_L$ yields~\eqref{eq:os-factor} immediately. Since $w_{\gamma,L}(\sigma)>0$, $\langle u,u\rangle_{\site}=\sum_\sigma w_{\gamma,L}(\sigma)|u(\sigma)|^2\ge 0$, vanishing if and only if $u(\sigma)=0$ for every $\sigma\in\Sigma_L$, which proves both site RP and $\mathcal{N}_{L,N}^{\OS}=\ker(C_{L,N})$. For~(2), apply Theorem~\ref{thm:walsh} to the vector $u(\sigma)=w_{\gamma,L}(\sigma)(C_{L,N}F_c)(\sigma)$. For~(3), $(C_{L,N}(E_{L,N}u))(\sigma)=\sum_x (E_{L,N}u)(x,\sigma)W_{L,N}^{\mathrm{half}}(x,\sigma) = \frac{u(\sigma)}{W_{L,N}^{\mathrm{half}}(\bar x,\sigma)}W_{L,N}^{\mathrm{half}}(\bar x,\sigma)=u(\sigma)$. Thus $C_{L,N}$ is surjective, $E_{L,N}$ is injective, and the first isomorphism theorem gives the stated isometric isomorphism.
+\end{proof}
+
+\begin{theorem}[Uniquely Forced OS Transfer Operator and Multi-Step Isometric Intertwining]
+\label{thm:intertwine}
+Let $L\in\N$ and $\beta,\gamma\in\R$.
+\begin{enumerate}[leftmargin=*,itemsep=2pt]
+  \item \emph{(Unique Forced Operator; Lean: \lref{transferOp_forced_unique}).} There exists a unique linear operator $T_L^{\OS}:\F^{\Sigma_L}\to\F^{\Sigma_L}$ satisfying $\langle u, T_L^{\OS} v\rangle_{\site}=\langle u,v\rangle_{\bond}$ for all $u,v\in\F^{\Sigma_L}$, namely
+  \begin{equation}
+    (T_L^{\OS} v)(\sigma) = \sum_{\tau\in\Sigma_L} K_{\beta,L}(\sigma,\tau)\,w_{\gamma,L}(\tau)\,v(\tau),
+    \qquad\text{i.e.,}\qquad T_L^{\OS} = K_{\beta,L} D_{w_{\gamma,L}}.
+  \end{equation}
+  \item \emph{(Isometric Dressing and Multi-Step Measure Dictionary; Lean: \lref{qDress_isometry}, \lref{qDress_intertwines_transferOp}, \lref{qDress_intertwines_transferOp_pow}, \lref{os_multistep_measure_pairing}).} Define the invertible positive diagonal dressing $(Q_L u)(\sigma):=\sqrt{w_{\gamma,L}(\sigma)}\,u(\sigma)$ and the symmetric strictly positive transfer kernel
+  \begin{equation}
+    S_L(\sigma,\tau) := \sqrt{w_{\gamma,L}(\sigma)}\,K_{\beta,L}(\sigma,\tau)\,\sqrt{w_{\gamma,L}(\tau)}.
+  \end{equation}
+  Then $Q_L:(\F^{\Sigma_L},\langle\cdot,\cdot\rangle_{\site})\to(\F^{\Sigma_L},\langle\cdot,\cdot\rangle_{\Eucl})$ is a unitary/orthogonal isometry, $Q_L T_L^{\OS} = S_L Q_L$, and for every $n\in\N$ and all half-path observables $F,G\in\F^{\Omega_{L,N}^+}$,
+  \begin{align}
+    \langle C_{L,N}F,\, (T_L^{\OS})^n C_{L,N}G\rangle_{\site}
+    &= \langle Q_L C_{L,N}F,\, S_L^n Q_L C_{L,N}G\rangle_{\Eucl} \nonumber\\
+    &= \sum_{X\in\Sigma_L^{2N+n+1}} \overline{F(X_{\mathrm{past}})}\,G(X_{\mathrm{future}}^{\mathrm{rev}})\,W_{L,2N+n}(X),
+    \label{eq:multistep-dict}
+  \end{align}
+  where $X_{\mathrm{past}}=(X_0,\dots,X_N)$ and $X_{\mathrm{future}}^{\mathrm{rev}}=(X_{2N+n},\dots,X_{N+n})$ are separated by $n$ temporal bonds.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Testing $\langle u, Tv\rangle_{\site}=\langle u,v\rangle_{\bond}$ on standard basis vectors $u=e_\sigma, v=e_\tau$ gives $w_{\gamma,L}(\sigma)T_{\sigma\tau} = w_{\gamma,L}(\sigma)K_{\beta,L}(\sigma,\tau)w_{\gamma,L}(\tau)$; dividing by $w_{\gamma,L}(\sigma)>0$ uniquely forces $T=K_{\beta,L}D_{w_{\gamma,L}}$. The isometry $\langle Q_L u, Q_L v\rangle_{\Eucl}=\sum_\sigma w_{\gamma,L}(\sigma)\overline{u(\sigma)}v(\sigma)=\langle u,v\rangle_{\site}$ and single-step intertwining $(Q_L T_L^{\OS} v)(\sigma) = \sum_\tau \sqrt{w_{\gamma,L}(\sigma)}K_{\beta,L}(\sigma,\tau)\sqrt{w_{\gamma,L}(\tau)}(\sqrt{w_{\gamma,L}(\tau)}v(\tau)) = (S_L Q_L v)(\sigma)$ iterate directly by induction on $n$ to $Q_L(T_L^{\OS})^n = S_L^n Q_L$. Expanding $(Q_L C_{L,N}F)^\dagger S_L^n (Q_L C_{L,N}G)$ gives $n$ factors of $K_{\beta,L}$ interleaved with $n+1$ slice weights $w_{\gamma,L}$, matching $W_{L,2N+n}(X)$ identically.
+\end{proof}
+
+\section{Exact Algebraic Proof of the Birkhoff--Hilbert Tensorial Wall}
+\label{sec:birkhoff}
+
+For any strictly positive finite matrix $M\in(0,\infty)^{I\times I}$ ($|I|\ge 2$), Birkhoff's theorem~\cite{Birkhoff1957,Bushell1973} proves that $M$ is a contraction in the Hilbert projective metric on the positive orthant $\R_{>0}^I$ with exact contraction coefficient
+\begin{equation}
+  \tau_B(M) = \tanh\!\Big(\frac{\Delta(M)}{4}\Big),
+  \qquad
+  \Delta(M) := \max_{i,i',j,j'\in I} \log\frac{M(i,j)\,M(i',j')}{M(i,j')\,M(i',j)} \ge 0.
+\end{equation}
+Since $\tau_B(M)$ bounds the spectral ratio $|\lambda_2(M)|/\lambda_1(M)\le\tau_B(M)$, a tempting strategy for a volume-uniform gap is to bound $\Delta(S_L)$ uniformly in $L$. Version~1 reported a numerical check for $L=2,\dots,8$ showing that this fails. We now upgrade that observation to an exact, universal theorem valid for \emph{all} $L\ge 0$, \emph{all} $\beta\in\R$, and \emph{every} strictly positive spatial weight $w>0$.
+
+\begin{theorem}[Congruence Invariance and Exact Birkhoff--Hilbert Tensorial Wall]
+\label{thm:birkhoff}
+Let $L\in\N$, $\beta\in\R$, and let $w:\Sigma_L\to(0,\infty)$ be \emph{any} strictly positive weight function (Ising, long-range, or arbitrary). Set $S_L^{(w)}(\sigma,\tau):=\sqrt{w(\sigma)}\,K_{\beta,L}(\sigma,\tau)\,\sqrt{w(\tau)}$.
+\begin{enumerate}[leftmargin=*,itemsep=2pt]
+  \item \emph{(Exact Cross-Ratio Invariance; Lean: \lref{crossRatio_diag_congruence_inv}).} For any strictly positive diagonal scalings $a,b:I\to(0,\infty)$ and any $K\in(0,\infty)^{I\times I}$, the scaled kernel $S(i,j)=a(i)K(i,j)b(j)$ satisfies
+  \begin{equation}
+    \frac{S(i,j)\,S(i',j')}{S(i,j')\,S(i',j)} = \frac{K(i,j)\,K(i',j')}{K(i,j')\,K(i',j)} \qquad \forall i,i',j,j'\in I.
+    \label{eq:cr-inv}
+  \end{equation}
+  Hence $\Delta(S_L^{(w)}) = \Delta(K_{\beta,L})$ and $\tau_B(S_L^{(w)}) = \tau_B(K_{\beta,L})$ identically, independent of $w$.
+  \item \emph{(Exact Projective Diameter and Antipodal Witness; Lean: \lref{spin_cross_term_bound}, \lref{spin_sum_cross_bound}, \lref{antipodal_cross_attains_max}).} For every quadruple $(\sigma,\sigma',\tau,\tau')\in\Sigma_L^4$,
+  \begin{equation}
+    \log\frac{S_L^{(w)}(\sigma,\tau)\,S_L^{(w)}(\sigma',\tau')}{S_L^{(w)}(\sigma,\tau')\,S_L^{(w)}(\sigma',\tau)}
+    = \beta\sum_{j=0}^{L} (\sigma_j - \sigma'_j)(\tau_j - \tau'_j)
+    \le 4|\beta|(L+1),
+    \label{eq:cr-exact}
+  \end{equation}
+  with equality attained explicitly at $(\sigma,\sigma',\tau,\tau')=(\mathbf{1},-\mathbf{1},\mathbf{1},-\mathbf{1})$ for $\beta\ge 0$ (and $(\mathbf{1},-\mathbf{1},-\mathbf{1},\mathbf{1})$ for $\beta<0$). Consequently, for every $L\ge 0$ and every strictly positive $w>0$,
+  \begin{equation}
+    \Delta(S_L^{(w)}) = \Delta(K_{\beta,L}) = 4|\beta|(L+1),
+    \qquad
+    \kappa_L := \tau_B(S_L^{(w)}) = \tanh\big(|\beta|(L+1)\big).
+    \label{eq:birkhoff-exact}
+  \end{equation}
+  \item \emph{(Algebraic No-Go Threshold; Lean: \lref{birkhoffCoeff_one_sub_bound}, \lref{birkhoff_tensorial_wall_nogo}).} For every $\beta\ne 0$ and $L\ge 0$, writing $E_L:=e^{2|\beta|(L+1)}\ge 1+2|\beta|(L+1)$ gives
+  \begin{equation}
+    1 - \kappa_L = \frac{2}{E_L + 1} \le \frac{1}{1 + |\beta|(L+1)} \xrightarrow[L\to\infty]{} 0.
+    \label{eq:birkhoff-nogo}
+  \end{equation}
+  In particular, for any fixed target uniform contraction $c\in(0,1)$, $\kappa_L > c$ whenever $L+1 > \frac{c}{|\beta|(1-c)}$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+In~\eqref{eq:cr-inv}, both numerator and denominator carry the exact common positive factor $a(i)a(i')b(j)b(j')$, which cancels algebraically. Substituting $K_{\beta,L}(\sigma,\tau)=\exp(\beta\sum_{j=0}^L\sigma_j\tau_j)$ yields
+\[
+  \log\frac{K_{\beta,L}(\sigma,\tau)K_{\beta,L}(\sigma',\tau')}{K_{\beta,L}(\sigma,\tau')K_{\beta,L}(\sigma',\tau)}
+  = \beta\sum_{j=0}^L (\sigma_j\tau_j + \sigma'_j\tau'_j - \sigma_j\tau'_j - \sigma'_j\tau_j)
+  = \beta\sum_{j=0}^L(\sigma_j-\sigma'_j)(\tau_j-\tau'_j).
+\]
+Since $\sigma_j,\sigma'_j,\tau_j,\tau'_j\in\{-1,+1\}$, each factor lies in $\{-2,0,2\}$, so $|(\sigma_j-\sigma'_j)(\tau_j-\tau'_j)|\le 4$ and the sum is bounded by $4|\beta|(L+1)$. At $\sigma=\mathbf{1}$, $\sigma'=-\mathbf{1}$, every term equals $4$ (choosing $\tau=\mathbf{1},\tau'=-\mathbf{1}$ for $\beta\ge 0$ and swapping $\tau,\tau'$ for $\beta<0$), proving~\eqref{eq:birkhoff-exact}. Finally, since $e^{2x}\ge 1+2x$ for all $x\ge 0$, setting $x=|\beta|(L+1)$ gives $E_L+1\ge 2(1+x)$, so $1-\kappa_L = 1 - \frac{E_L-1}{E_L+1} = \frac{2}{E_L+1} \le \frac{1}{1+x}$. Whenever $(L+1)|\beta|(1-c) > c$, we have $(1-c)(1+x) > 1$, hence $1-\kappa_L\le (1+x)^{-1} < 1-c$, i.e., $\kappa_L > c$.
+\end{proof}
+
+Theorem~\ref{thm:birkhoff} explains structurally why positive spatial interactions $w_{\gamma,L}$ can never cure standard-cone Birkhoff contraction as $L\to\infty$: tensor additivity of the product bond kernel makes $\Delta(K_{\beta,L})$ grow linearly in $L+1$, and positive diagonal congruence leaves $\Delta$ strictly invariant. Obtaining a volume-uniform gap therefore requires an $L$-independent mechanism such as Dobrushin oscillation contraction, to which we turn next.
+
+\section{Self-Contained Finite-Volume Lyapunov--Dobrushin Strip Transfer Gap}
+\label{sec:dobrushin}
+
+We now prove from scratch—without couplings, infinite-volume measures, or unprinted external lemmas—that inside the single scalar Dobrushin window $2\tanh|\beta|+2\tanh|\gamma|\le\alpha<1$, one mass $m>0$ chosen before $L$ bounds $\|\hat T_L - |\hat\Omega_L\rangle\langle\hat\Omega_L|\|_{\op}$ for every $L\ge 0$.
+
+\begin{lemma}[Single-Site Conditional Oscillation Bound; Lean: \lref{dobrushin_single_site_tanh_contraction}]
+\label{lem:single-site}
+On any finite Ising graph $(\Lambda, J)$ with Gibbs measure $\mu(\eta)\propto \exp(\sum_{\{u,v\}}J_{u,v}\eta_u\eta_v)$ on $\{-1,+1\}^\Lambda$, let $\Pi_v$ denote the single-site heat-bath update at vertex $v\in\Lambda$:
+$(\Pi_v \Phi)(\eta) := \sum_{s\in\{-1,+1\}} \mu_v(s\mid\eta)\,\Phi(\eta^s_v)$, where $\eta^s_v$ sets spin $v$ to $s$.
+Define the coordinate oscillation $\delta_u(\Phi):=\max_{\eta=\eta'\text{ off }u}|\Phi(\eta)-\Phi(\eta')|$. Then for every $v\in\Lambda$ and every observable $\Phi:\{-1,+1\}^\Lambda\to\R$,
+\begin{equation}
+  \delta_v(\Pi_v\Phi) = 0,
+  \qquad
+  \delta_u(\Pi_v\Phi) \le \delta_u(\Phi) + C_{v,u}\,\delta_v(\Phi) \quad (u\ne v),
+  \label{eq:heatbath-osc}
+\end{equation}
+where $C_{v,u} := \tanh|J_{v,u}|$ if $\{v,u\}$ is an edge of $\Lambda$ and $C_{v,u}:=0$ otherwise.
+\end{lemma}
+
+\begin{proof}
+Since $(\Pi_v\Phi)(\eta)$ does not depend on $\eta_v$, $\delta_v(\Pi_v\Phi)=0$. Fix $u\ne v$ and configurations $\eta,\eta'$ differing only at $u$. Adding and subtracting $\sum_s\mu_v(s\mid\eta)\Phi((\eta')^s_v)$ and using $\mu_v(-1\mid\eta)-\mu_v(-1\mid\eta') = -[\mu_v(+1\mid\eta)-\mu_v(+1\mid\eta')]$, we obtain
+\begin{align*}
+  |(\Pi_v\Phi)(\eta) - (\Pi_v\Phi)(\eta')|
+  &\le \sum_{s\in\{\pm 1\}} \mu_v(s\mid\eta)\,|\Phi(\eta^s_v)-\Phi((\eta')^s_v)| \\
+  &\quad + |\mu_v(+1\mid\eta)-\mu_v(+1\mid\eta')|\,|\Phi((\eta')^+_v)-\Phi((\eta')^-_v)| \\
+  &\le \delta_u(\Phi) + |\mu_v(+1\mid\eta)-\mu_v(+1\mid\eta')|\,\delta_v(\Phi).
+\end{align*}
+Write $h := \sum_{w\notin\{u,v\}}J_{v,w}\eta_w$ and $J:=J_{v,u}$. Since $\mu_v(+1\mid\eta)=\frac{1}{2}(1+\tanh(h+\eta_u J))$, setting $a=\tanh h$ ($|a|\le 1$) and $b=\tanh J$ ($|b|<1$) and applying the $\tanh$-addition identity yields
+\[
+  |\mu_v(+1\mid\eta)-\mu_v(+1\mid\eta')|
+  = \frac{1}{2}\Big|\frac{a+b}{1+ab} - \frac{a-b}{1-ab}\Big|
+  = \frac{|b|(1-a^2)}{1-a^2 b^2} \le |b| = \tanh|J_{v,u}|,
+\]
+because $0\le 1-a^2\le 1-a^2 b^2$ (formalized algebraically in \lref{dobrushin_single_site_tanh_contraction}).
+\end{proof}
+
+\begin{theorem}[Volume-Uniform Dobrushin Spectral Gap on Finite Rectangular Strips]
+\label{thm:dobrushin-gap}
+Let $\alpha\in(0,1)$ and $\beta,\gamma\in\R$ satisfy the scalar Dobrushin window
+\begin{equation}
+  2\tanh|\beta| + 2\tanh|\gamma| \le \alpha < 1.
+  \label{eq:dob-window}
+\end{equation}
+Define the sharp rational contraction ceiling (Lean: \lref{dobrushin_rate_le_alpha}) and the quadratic Lyapunov root:
+\begin{align}
+  r_*(\beta,\gamma) &:= \frac{2\tanh|\beta|}{1-2\tanh|\gamma|} \le \alpha < 1, \\
+  \rho_-(\beta,\gamma) &:= \begin{cases}
+    \dfrac{1-2\tanh|\gamma| - \sqrt{(1-2\tanh|\gamma|)^2 - 4\tanh^2|\beta|}}{2\tanh|\beta|} & (\beta\ne 0),\\[8pt]
+    0 & (\beta=0).
+  \end{cases}
+\end{align}
+Then $0\le\rho_-(\beta,\gamma)\le r_*(\beta,\gamma)\le\alpha<1$. Moreover, for every spatial extent $L\in\N$, the symmetric positive kernel $S_L$ admits a unique simple Perron eigenvalue $\lambda_L>0$ and strictly positive unit eigenvector $\hat\Omega_L\in\R_{>0}^{\Sigma_L}$ such that the normalized operator $\hat T_L := \lambda_L^{-1}S_L$ satisfies:
+\begin{enumerate}[leftmargin=*,itemsep=2pt]
+  \item $\hat T_L$ is real symmetric, $\hat T_L\hat\Omega_L=\hat\Omega_L$, and $\|\hat\Omega_L\|_2=1$;
+  \item the projected operator norm obeys the \emph{volume-uniform} bound
+  \begin{equation}
+    \big\|\hat T_L - |\hat\Omega_L\rangle\langle\hat\Omega_L|\big\|_{\op}
+    \le \rho_-(\beta,\gamma) \le r_*(\beta,\gamma) \le \alpha < 1 \qquad \forall L\in\N;
+    \label{eq:uniform-gap}
+  \end{equation}
+  \item setting $m := -\log\alpha > 0$ (or, whenever $\beta\ne 0$, the sharper mass $m_*(\beta,\gamma) := -\log r_*(\beta,\gamma) \ge -\log\alpha > 0$), one single number $m>0$ chosen before $L$ satisfies $\|\hat T_L - |\hat\Omega_L\rangle\langle\hat\Omega_L|\|_{\op} \le e^{-m}$ for every $L\in\N$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+First, if $\beta=0$, then $K_{0,L}(\sigma,\tau)=1$ identically, so $S_L = |\psi_L\rangle\langle\psi_L|$ is rank~$1$ with $\psi_L(\sigma)=\sqrt{w_{\gamma,L}(\sigma)}>0$, $\lambda_L=\|\psi_L\|_2^2$, $\hat\Omega_L=\psi_L/\|\psi_L\|_2$, and $\hat T_L - |\hat\Omega_L\rangle\langle\hat\Omega_L|=0$, so~\eqref{eq:uniform-gap} holds trivially with $\rho_-=r_*=0<\alpha$.
+
+Assume now $\beta\ne 0$, and write $A:=\tanh|\beta|>0$, $B:=2\tanh|\gamma|\ge 0$, so $2A+B\le\alpha<1$. Since $0<1-B\le 1$ and $2A\le \alpha-B\le \alpha(1-B)$, we have $r_*=2A/(1-B)\le\alpha<1$. Also $(1-B)^2-4A^2 = (1-B)^2(1-r_*^2)>0$, so $\rho_-\in(0,1)$ is the smaller positive root of $A\rho^2-(1-B)\rho+A=0$, i.e., $B+A(\rho_-^{-1}+\rho_-)=1$. Since $r_* = \frac{2A}{1-B}$ satisfies $B+A(r_*^{-1}+r_*) = 1 - \frac{1-B}{2}(1-r_*^2) < 1$ and $A\rho^2-(1-B)\rho+A$ is convex on $(0,1)$, we have $0<\rho_- < r_* \le \alpha < 1$.
+
+Fix $L\in\N$. Because $S_L$ is real symmetric with strictly positive entries, Perron--Frobenius supplies a unique simple top eigenvalue $\lambda_L>0$ and a unique strictly positive unit eigenvector $\hat\Omega_L>0$, proving~(1). Let $P_{\hat\Omega_L}:=|\hat\Omega_L\rangle\langle\hat\Omega_L|$.
+
+Now fix any temporal separation $n\ge 1$ and any slab half-height $M>n$, and consider the finite rectangular strip $\Lambda_{L,M}:=\{0,\dots,L\}\times\{-M,\dots,M\}$ with open boundary conditions and Gibbs measure $\mu_{L,M}$ proportional to $W_{L,2M}$ shifted to $t\in\{-M,\dots,M\}$. Let $S_0:=\{0,\dots,L\}\times\{0\}$ be the central slice, and define the positive Lyapunov test function $\phi(j,t):=\rho^{|t|}$ on $\Lambda_{L,M}$ for any $\rho\in[\rho_-,r_*]$. Check superharmonicity $\sum_{u\sim v}C_{v,u}\phi(u)\le\phi(v)$ at every vertex $v=(j,t)\in\Lambda_{L,M}\setminus S_0$:
+\begin{itemize}[leftmargin=*,itemsep=1pt]
+  \item \emph{Temporal interior ($1\le |t|\le M-1$):} $v$ has two temporal neighbors at $|t|\pm 1$ (weight $A$) and at most two spatial neighbors at $|t|$ (total weight $\le B$), so
+  $\sum_{u\sim v}C_{v,u}\phi(u) \le \rho^{|t|}(B + A(\rho^{-1}+\rho)) \le \rho^{|t|} = \phi(v)$.
+  \item \emph{Temporal boundary ($|t|=M$):} $v$ has only one temporal neighbor at $M-1$ (weight $A$) and at most two spatial neighbors (weight $\le B$), so
+  $\sum_{u\sim v}C_{v,u}\phi(u) \le \rho^M(B + A\rho^{-1}) \le \rho^M(B + A(\rho^{-1}+\rho)) \le \rho^M = \phi(v)$.
+\end{itemize}
+Given any observable $G$ supported on slice $t=n$, define the oscillation-bound vector $x^{(0)}_u:=\delta_u(G)$ (supported on slice $t=n$) and sweep sequentially through all vertices $v\in\Lambda_{L,M}\setminus S_0$ via Lemma~\ref{lem:single-site}, updating $x'_v:=0$ and $x'_u:=x_u+C_{v,u}x_v$ for $u\ne v$ (note $C_{v,u}=C_{u,v}$). By Lemma~\ref{lem:single-site}, after every single-site update $v\notin S_0$, $\delta_u(\Pi_v\Phi)\le x'_u$ for all $u\in\Lambda_{L,M}$, and the Lyapunov functional $\mathcal{L}(x):=\sum_{u\in\Lambda_{L,M}}\phi(u)x_u$ satisfies
+\[
+  \mathcal{L}(x') - \mathcal{L}(x) = x_v\Big(\sum_{u\ne v} C_{v,u}\phi(u) - \phi(v)\Big) \le 0.
+\]
+Hence after $s$ full sweeps over $\Lambda_{L,M}\setminus S_0$, $\sum_{j=0}^L \delta_{(j,0)}(\Pi_{\mathrm{sweep}}^s G) \le \mathcal{L}(x^{(s)}) \le \mathcal{L}(x^{(0)}) = \rho^n \sum_{j=0}^L \delta_{(j,n)}(G)$. Because every single-site heat-bath transition probability is strictly positive, for each fixed $X_0=\sigma$ the finite-state sweep $\Pi_{\mathrm{sweep}}$ is a strictly positive stochastic matrix on $\{-1,+1\}^{\Lambda_{L,M}\setminus S_0}$ with unique stationary law $\mu_{L,M}(\cdot\mid X_0=\sigma)$. Thus $\Pi_{\mathrm{sweep}}^s G \to \bar G(X_0):=\E_{\mu_{L,M}}[G\mid X_0]$ pointwise as $s\to\infty$. Since $\Lambda_{L,M}$ is finite, $\delta_{(j,0)}(\bar G)=\lim_{s\to\infty}\delta_{(j,0)}(\Pi_{\mathrm{sweep}}^s G)$, yielding by the triangle inequality along the $L+1$ coordinates of $S_0$:
+\[
+  \osc(\bar G) \le \sum_{j=0}^L \delta_{(j,0)}(\bar G) \le \rho^n \sum_{j=0}^L \delta_{(j,n)}(G).
+\]
+Consequently, for any two slice functions $f,g:\Sigma_L\to\R$ and every $M>n\ge 1$, the tower property of conditional expectation gives
+\begin{equation}
+  \big|\Cov_{\mu_{L,M}}\big(f(X_0), g(X_n)\big)\big|
+  = \big|\Cov_{\mu_{L,M}}\big(f(X_0), \bar g(X_0)\big)\big|
+  \le \frac{1}{4}\osc(f)\,\osc(\bar g)
+  \le \frac{1}{4}\osc(f)\Big(\sum_{j=0}^L\delta_j(g)\Big)\rho^n.
+  \label{eq:slab-cov}
+\end{equation}
+Writing $\psi_L(\sigma):=\sqrt{w_{\gamma,L}(\sigma)}>0$, exact matrix multiplication of the Gibbs weights~\eqref{eq:gibbs-weight} yields
+\[
+  \E_{\mu_{L,M}}\big[f(X_0)g(X_n)\big]
+  = \frac{\langle \psi_L,\, \hat T_L^M D_f \hat T_L^n D_g \hat T_L^{M-n}\psi_L\rangle}{\langle \psi_L,\,\hat T_L^{2M}\psi_L\rangle}.
+\]
+Because $\hat T_L^m \to |\hat\Omega_L\rangle\langle\hat\Omega_L|$ as $m\to\infty$ (finite-dimensional Perron--Frobenius at fixed $L$) and $\langle\psi_L,\hat\Omega_L\rangle>0$, taking $M\to\infty$ at fixed $L,n$ cancels $\langle\psi_L,\hat\Omega_L\rangle^2$ and produces the exact identity
+\begin{align*}
+  \lim_{M\to\infty} \Cov_{\mu_{L,M}}\big(f(X_0), g(X_n)\big)
+  &= \langle \hat\Omega_L f,\, \hat T_L^n (\hat\Omega_L g)\rangle - \langle\hat\Omega_L,\hat\Omega_L f\rangle\langle\hat\Omega_L,\hat\Omega_L g\rangle \\
+  &= \langle \hat\Omega_L f,\, (\hat T_L - P_{\hat\Omega_L})^n (\hat\Omega_L g)\rangle.
+\end{align*}
+Finally, since $\hat T_L - P_{\hat\Omega_L}$ is real symmetric, its operator norm $\theta_L:=\|\hat T_L-P_{\hat\Omega_L}\|_{\op}$ is attained as $|\mu|$ for some unit eigenvector $v\perp\hat\Omega_L$ with $\hat T_L v = \mu v$. Because $\hat\Omega_L(\sigma)>0$ for every $\sigma\in\Sigma_L$, we may set $f(\sigma)=g(\sigma):=v(\sigma)/\hat\Omega_L(\sigma)$. Then for every even separation $n=2k$ ($k\ge 1$), applying~\eqref{eq:slab-cov} and letting $M\to\infty$ yields
+\[
+  \theta_L^{2k} = \mu^{2k} = \langle v, (\hat T_L - P_{\hat\Omega_L})^{2k} v\rangle \le C_L(f)\,\rho^{2k},
+  \qquad C_L(f) := \frac{1}{4}\osc(f)\sum_{j=0}^L\delta_j(f).
+\]
+Taking the $2k$-th root and letting $k\to\infty$ gives $\theta_L \le \rho$ (since $C_L(f)^{1/(2k)}\to 1$ for $C_L(f)>0$, and $\theta_L=0$ if $C_L(f)=0$). Choosing $\rho=\rho_-(\beta,\gamma)$ establishes~\eqref{eq:uniform-gap} and~(3).
+\end{proof}
+
+\section{Maximal Abelian Commutant, Bulk Dissipation, and Factor-2-Free Complex Correlation Decay}
+\label{sec:commutant}
+
+Version~1 framed the strip gap as the classical reduction of a ``commutant plus bulk dissipation'' picture and restricted connected correlation decay to real boundary vectors. We now prove both components cleanly and algebraically, upgrading the correlation theorem to arbitrary complex boundary vectors without losing a factor of~$2$.
+
+\begin{theorem}[Maximal Abelian Classical Commutant; Lean: \lref{commutant_diag_eq_diag}]
+\label{thm:commutant}
+Over any field $\F$ and for every $L\in\N$, let $\mathcal{A}_L := \{D_f : f\in\F^{\Sigma_L}\} \subseteq \End(\F^{\Sigma_L})$ be the algebra of diagonal multiplication operators on $\F^{\Sigma_L}$. Then $\mathcal{A}_L$ is maximal abelian: its commutant satisfies
+\begin{equation}
+  \mathcal{A}_L' := \{A\in\End(\F^{\Sigma_L}) : A D_f = D_f A \ \forall f\in\F^{\Sigma_L}\} = \mathcal{A}_L.
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Diagonal matrices clearly commute with every $D_f$. Conversely, suppose $A\in\mathcal{A}_L'$, and fix $\sigma\ne\tau\in\Sigma_L$. Testing $A D_{e_\tau} = D_{e_\tau} A$ (where $e_\tau$ is the indicator of $\tau$) at matrix entry $(\sigma,\tau)$ gives $(A D_{e_\tau})_{\sigma,\tau} = A_{\sigma,\tau}$, whereas $(D_{e_\tau} A)_{\sigma,\tau} = e_\tau(\sigma)A_{\sigma,\tau} = 0$, hence $A_{\sigma,\tau}=0$.
+\end{proof}
+
+\begin{theorem}[Bulk Dissipation and Real/Complex Connected Correlation Decay for All $n\in\N$]
+\label{thm:decay}
+Let $(\hat T_L,\hat\Omega_L)$ be a symmetric unit-vacuum transfer pair on $\R^{\Sigma_L}$ satisfying $\|\hat T_L - P_{\hat\Omega_L}\|_{\op} \le r$ for some $r\in[0,1)$, where $P_{\hat\Omega_L}=|\hat\Omega_L\rangle\langle\hat\Omega_L|$.
+\begin{enumerate}[leftmargin=*,itemsep=2pt]
+  \item \emph{(Vacuum/Bulk Decomposition and Projected Powers; Lean: \lref{vacuum_bulk_invariance}, \lref{projected_pow_identity}).} The orthogonal splitting $\R^{\Sigma_L}=\R\hat\Omega_L\oplus\hat\Omega_L^\perp$ is $\hat T_L$-invariant, with $\hat T_L|_{\R\hat\Omega_L}=\id$ and $\|\hat T_L|_{\hat\Omega_L^\perp}\|_{\op}\le r$. For every $v\in\R^{\Sigma_L}$ and every $n\in\N$,
+  \begin{equation}
+    \hat T_L^n v - \langle\hat\Omega_L, v\rangle\hat\Omega_L = (\hat T_L - P_{\hat\Omega_L})^n\big(v - \langle\hat\Omega_L,v\rangle\hat\Omega_L\big).
+  \end{equation}
+  \item \emph{(Off-Diagonal and Diagonal Real Decay; Lean: \lref{offdiag_connected_decay_all_n}, \lref{real_connected_decay_all_n}).} For all $u,v\in\R^{\Sigma_L}$ and every $n\in\N$ (including $n=0$),
+  \begin{align}
+    \big|\langle u,\hat T_L^n v\rangle - \langle u,\hat\Omega_L\rangle\langle\hat\Omega_L,v\rangle\big| &\le \|u\|_2\,\|v\|_2\,r^n, \\
+    \big|\langle v,\hat T_L^n v\rangle - \langle\hat\Omega_L,v\rangle^2\big| &\le \|v\|_2^2\,r^n.
+  \end{align}
+  \item \emph{(Factor-2-Free Complex Boundary-Vector Decay; Lean: \lref{complex_connected_decay_all_n}).} Extending $\hat T_L$ complex-linearly to $\C^{\Sigma_L}$, for every complex boundary vector $z = u + iw \in \C^{\Sigma_L}$ ($u,w\in\R^{\Sigma_L}$) and every $n\in\N$,
+  \begin{equation}
+    \big|\langle z,\hat T_L^n z\rangle_{\C} - |\langle\hat\Omega_L, z\rangle_{\C}|^2\big|
+    \le \big(\|u\|_2^2 + \|w\|_2^2\big) r^n = \|z\|_2^2\,r^n.
+    \label{eq:complex-decay}
+  \end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Part~(1) follows by induction on $n$ using $\hat T_L\hat\Omega_L=\hat\Omega_L$ and symmetry of $\hat T_L$. For~(2), writing $v_\perp := v - \langle\hat\Omega_L,v\rangle\hat\Omega_L$, Pythagoras gives $\|v_\perp\|_2^2 = \|v\|_2^2 - \langle\hat\Omega_L,v\rangle^2 \le \|v\|_2^2$, and Cauchy--Schwarz with $\|(\hat T_L-P_{\hat\Omega_L})^n v_\perp\|_2 \le r^n\|v_\perp\|_2$ yields both real estimates uniformly for all $n\ge 0$. For~(3), because $\hat T_L^n$ is real symmetric and $\hat\Omega_L$ is real, the cross-terms in $\langle u+iw, \hat T_L^n(u+iw)\rangle_{\C}$ cancel identically: $\langle u,\hat T_L^n w\rangle - \langle w,\hat T_L^n u\rangle = 0$, while $|\langle\hat\Omega_L, u+iw\rangle_{\C}|^2 = \langle\hat\Omega_L,u\rangle^2 + \langle\hat\Omega_L,w\rangle^2$. Thus the complex connected correlator equals $(\langle u,\hat T_L^n u\rangle - \langle\hat\Omega_L,u\rangle^2) + (\langle w,\hat T_L^n w\rangle - \langle\hat\Omega_L,w\rangle^2)$, and applying the triangle inequality with~(2) yields~\eqref{eq:complex-decay} with no factor-of-2 penalty.
+\end{proof}
+
+Combining Theorems~\ref{thm:walsh}, \ref{thm:strip-os}, \ref{thm:intertwine}, \ref{thm:dobrushin-gap}, and \ref{thm:decay} produces the complete main result of this manuscript:
+
+\begin{corollary}[Main Composition: Self-Contained Strip OS Reconstruction with One Mass]
+\label{cor:main}
+Let $\alpha\in(0,1)$, $\beta\ge 0$, and $\gamma\in\R$ satisfy $2\tanh\beta + 2\tanh|\gamma| \le \alpha$. Then for every spatial index $L\in\N$ and every half-strip depth $N\in\N$, the full open rectangular-strip Gibbs measure is site- and bond-reflection positive, its OS null space equals $\ker(C_{L,N})$, its physical quotient is constructively isomorphic to $\C^{\Sigma_L}$, its uniquely forced transfer operator $T_L^{\OS}=K_{\beta,L}D_{w_{\gamma,L}}$ is isometrically intertwined via $Q_L=D_{\sqrt{w_{\gamma,L}}}$ with $S_L$, and the single mass $m:=-\log\alpha>0$ (or $m_*(\beta,\gamma)=-\log r_*(\beta,\gamma)$ for $\beta>0$) chosen before $L$ ensures that for every $L\in\N$, every complex half-path observable $F\in\C^{\Omega_{L,N}^+}$ with boundary vector $z:=Q_L C_{L,N}F\in\C^{\Sigma_L}$, and every $n\in\N$,
+\begin{multline}
+  \Big|\lambda_L^{-n}\!\sum_{X\in\Sigma_L^{2N+n+1}} \overline{F(X_{\mathrm{past}})}\,F(X_{\mathrm{future}}^{\mathrm{rev}})\,W_{L,2N+n}(X)
+  \;-\; |\langle\hat\Omega_L, z\rangle_{\C}|^2\Big| \\
+  \;\le\; \|z\|_2^2\,e^{-mn}.
+\end{multline}
+\end{corollary}
+
+\section{Exact Rational Certificates, Finite-Strip Spectra, and Zero-Float Audit}
+\label{sec:certificates}
+
+To verify every quantitative claim without floating-point rounding error, we introduce an \emph{exact rational-matrix benchmark} alongside Version~1's coupling point $\beta=\gamma=1/10$: choosing
+\begin{equation}
+  e^\beta = \frac{11}{10}, \qquad e^{\gamma/2} = \frac{21}{20}
+  \quad\Longrightarrow\quad
+  \tanh\beta = \frac{21}{221}, \qquad \tanh\gamma = \frac{34481}{354481}.
+  \label{eq:q-bench}
+\end{equation}
+At~\eqref{eq:q-bench}, \emph{every} entry of $w_{\gamma,L}$, $\sqrt{w_{\gamma,L}}$, $K_{\beta,L}$, $S_L$, $T_L^{\OS}$, $C_{L,N}$, $E_{L,N}$, and $\kappa_L = \frac{(11/10)^{2(L+1)}-1}{(11/10)^{2(L+1)}+1}$ is an exact rational number in $\Q_{>0}$. The Dobrushin row-sum equals $2\tanh\beta+2\tanh\gamma = \frac{30128804}{78340301} \approx 0.384588 < \frac{2}{5}$ and the sharp uniform contraction rate is $r_* = \frac{4962734}{21033233} \approx 0.235947 < \frac{1}{4}$ (both formalized in Lean~4 as \lref{nonvacuity_exact_rational_matrix_benchmark}).
+
+\begin{table}[t]
+\centering
+\caption{Exact zero-float Sturm-isolated transfer spectra $\lambda_1(L),\lambda_2(L)$ and spectral ratios $\rho_L=\lambda_2(L)/\lambda_1(L)$ at the exact $\Q$-matrix benchmark~\eqref{eq:q-bench} ($r_*=\frac{4962734}{21033233}\approx 0.235947$), contrasted with the exact Birkhoff tensorial wall $\kappa_L=\tanh(|\beta|(L+1))$ and algebraic residual ceiling $(1+\frac{1}{10}(L+1))^{-1}$ from Theorem~\ref{thm:birkhoff} (using $(11/10)^{2(L+1)}\ge 1+\frac{2}{10}(L+1)$). All entries computed in exact $\Q$ arithmetic (\lref{src/exact_verify.py}).}
+\label{tab:spectra-wall}
+\smallskip
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}rrcccccc@{}}
+\toprule
+$L$ & $\dim\Sigma_L$ & $\lambda_1(L)$ (even) & $\lambda_2(L)$ (odd) & Exact $\rho_L=\lambda_2/\lambda_1$ & $r_*$ & Birkhoff $\kappa_L$ & Alg.\ ceil $1-\kappa_L$ \\
+\midrule
+0  & 2  & $2.009090$ & $0.190909$ & $0.095022$ ($\frac{21}{221}$) & $0.235947$ & $0.095022$ & $10/11$ \\
+1  & 4  & $4.056028$ & $0.422867$ & $0.104256$ & $0.235947$ & $0.188344$ & $5/6$ \\
+2  & 8  & $8.188470$ & $0.888785$ & $0.108541$ & $0.235947$ & $0.278384$ & $10/13$ \\
+3  & 16 & $16.531206$ & $1.831754$ & $0.110805$ & $0.235947$ & $0.363784$ & $5/7$ \\
+5  & 64 & --- & --- & $\le 0.235947$ & $0.235947$ & $0.516724$ & $5/8$ \\
+10 & 2048 & --- & --- & $\le 0.235947$ & $0.235947$ & $0.781188$ & $10/21$ \\
+20 & $2^{21}$ & --- & --- & $\le 0.235947$ & $0.235947$ & $0.964134$ & $10/31$ \\
+29 & $2^{30}$ & --- & --- & $\le 0.235947$ & $0.235947$ & $0.993452$ & $1/4$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:spectra-wall} reveals the stark quantitative separation between the two bounds: at $L=2$ (width $3$, $\dim 8$), the Birkhoff coefficient $\kappa_2\approx 0.2784$ already surpasses the volume-uniform Dobrushin bound $r_*\approx 0.2359$, and by $L=29$ it reaches $\kappa_{29}\approx 0.9935$, while the true spectral ratios $\rho_L$ remain tightly clustered below $0.12$ (consistent with the quadratic Lyapunov root $\rho_-\approx 0.1197$). Exhaustive verification over all $4096$ quadruples at $L=2$ confirms cross-ratio congruence invariance~\eqref{eq:cr-inv} identically for both $S_L$ and non-Ising weights $d_{\mathrm{arb}}(i)=(1+7i+3i^2)/5$.
+
+\begin{table}[t]
+\centering
+\caption{Multi-point exact rational Dobrushin non-vacuity and certified uniform mass lower bounds $m_*\ge m_{\mathrm{cert}}>0$ across six parameter regimes, using the elementary inequality $\tanh x\le x$ ($x\ge 0$) and exact order-10 rational Taylor remainder certificates $e^{m_{\mathrm{cert}}}\le 1/r_*^{\mathrm{ub}}$ (\lref{src/exact_verify.py}, Suite~6).}
+\label{tab:certificates}
+\smallskip
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+Parameter Regime & $t_\beta$ ub & $t_\gamma$ ub & $2t_\beta+2t_\gamma$ & $\alpha$ & $r_*$ ub & $m_{\mathrm{cert}}$ \\
+\midrule
+v1 witness ($\beta=\gamma=1/10$) & $1/10$ & $1/10$ & $2/5$ & $1/2$ & $1/4$ ($0.2500$) & $27/20$ ($1.35$) \\
+Exact $\Q$-matrix~\eqref{eq:q-bench} & $21/221$ & $\frac{34481}{354481}$ & $0.384588$ & $2/5$ & $0.235947$ & $7/5$ ($1.40$) \\
+Weak temporal ($\beta=\frac{1}{20},\gamma=\frac{1}{5}$) & $1/20$ & $1/5$ & $1/2$ & $1/2$ & $1/6$ ($0.1667$) & $7/4$ ($1.75$) \\
+Weak spatial ($\beta=\frac{1}{5},\gamma=\frac{1}{20}$) & $1/5$ & $1/20$ & $1/2$ & $1/2$ & $4/9$ ($0.4444$) & $4/5$ ($0.80$) \\
+Isotropic high-$T$ ($\beta=\gamma=1/20$) & $1/20$ & $1/20$ & $1/5$ & $1/5$ & $1/9$ ($0.1111$) & $2$ ($2.00$) \\
+Near-window ($\beta=\gamma=1/5$) & $1/5$ & $1/5$ & $4/5$ & $4/5$ & $2/3$ ($0.6667$) & $2/5$ ($0.40$) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig1_birkhoff_wall_vs_dobrushin.pdf}
+\caption{(a)~Exact Birkhoff--Hilbert tensorial wall $\kappa_L=\tanh(|\beta|(L+1))\to 1$ and algebraic lower bound $1-(1+\frac{1}{10}(L+1))^{-1}$ versus the volume-uniform Dobrushin bound $r_*\approx 0.2359$ and Sturm-isolated exact spectral ratios $\lambda_2(L)/\lambda_1(L)$ ($L=0,1,2,3$) at the exact $\Q$-matrix benchmark~\eqref{eq:q-bench}. (b)~Uniform exponential connected-correlation envelope $r_*^n$ (valid for all $L\ge 0$) contrasted with failing standard-cone Birkhoff envelopes $\kappa_{10}^n$ and $\kappa_{20}^n$.}
+\label{fig:birkhoff-wall}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig2_dobrushin_phase_and_walsh_spectrum.pdf}
+\caption{(a)~Certified Dobrushin uniqueness window $2\tanh|\beta|+2\tanh|\gamma|<1$ inside the 2D Ising paramagnetic phase bounded by Onsager's critical curve $\sinh(2\beta)\sinh(2\gamma)=1$~\cite{Onsager1944}, marking the rational certificate grid of Table~\ref{tab:certificates}. (b)~Exact Walsh--Hadamard normalized eigenvalue spectrum $(\tanh\beta)^{|A|}$ of $K_{\beta,3}$ ($\dim 16$), illustrating the sharp $\beta\ge 0$ positivity versus $\beta<0$ odd-character negativity dichotomy (Theorem~\ref{thm:walsh}).}
+\label{fig:phase-walsh}
+\end{figure}
+
+Table~\ref{tab:certificates} documents six certified rational parameter points across the Dobrushin window, improving Version~1's benchmark at $\beta=\gamma=1/10$ from $\alpha=1/2$ ($m\ge \log 2\approx 0.693$) to $r_*\le 1/4$ ($m_*\ge 27/20 = 1.35$, nearly doubling the certified mass gap). Figures~\ref{fig:birkhoff-wall} and~\ref{fig:phase-walsh} visualize the tensorial wall, correlation envelopes, Dobrushin phase region relative to Onsager's exact critical curve~\cite{Onsager1944}, and the Walsh--Hadamard spectrum dichotomy.
+
+\section{Reproducibility, Verification Architecture, and Related Work}
+\label{sec:repro}
+
+\begin{table}[t]
+\centering
+\caption{Exact formalization and verification boundary across all components of \texttt{ARR-2026-3NE8S0F70089P8PF} (v2).}
+\label{tab:boundary}
+\smallskip
+\footnotesize
+\begin{tabular}{@{}p{3.9cm}p{2.5cm}p{6.4cm}@{}}
+\toprule
+Mathematical Component & Verification Layer & Exact Artifact / Evidence \\
+\midrule
+Walsh--Hadamard expansion of $K_{\beta,L}$ \& all-$L$ $\beta\ge 0$ dichotomy (Thm.~\ref{thm:walsh}) & Lean~4.36.0 + SymPy/$\Q$ & 7 Lean thms (\texttt{IsingStripCore.lean}); Suite~1 ($L=0..3$) \\
+Full-strip site/bond RP, $\ker C_{L,N}$, section $E_{L,N}$, $T_L^{\OS}$, $Q_L$-intertwining (Thms.~\ref{thm:strip-os}--\ref{thm:intertwine}) & Lean~4.36.0 + SymPy/$\Q$ & 12 Lean thms (\texttt{IsingStripOS.lean}); Suite~2 brute-force strip path sums ($L=0,1;N=1,2$) \\
+Birkhoff cross-ratio invariance, $\Delta=4|\beta|(L+1)$, algebraic no-go (Thm.~\ref{thm:birkhoff}) & Lean~4.36.0 + SymPy/$\Q$ & 6 Lean thms (\texttt{IsingStripOS.lean}); Suite~3 (4096 quadruples + arbitrary weights) \\
+Maximal abelian commutant $\mathcal{A}_L'=\mathcal{A}_L$, bulk invariance, real \& complex decay (Thms.~\ref{thm:commutant}--\ref{thm:decay}) & Lean~4.36.0 + SymPy/$\Q$ & 6 Lean thms (\texttt{IsingStripOS.lean}); Suite~5 symbolic commutant + exact complex decay \\
+Single-site $\tanh$-addition contraction, $r_*\le\alpha$, rational witnesses (Lem.~\ref{lem:single-site}, Thm.~\ref{thm:dobrushin-gap}) & Lean~4.36.0 + SymPy/$\Q$ & 4 Lean thms (\texttt{IsingStripOS.lean}); Suite~6 (6-point Taylor-certified grid) \\
+Perron--Frobenius, finite Glauber convergence, $M\to\infty$ slab limit, $2k$-th root spectral extraction & Paper proof + SymPy/$\Q$ Sturm & Full proof in Sec.~\ref{sec:dobrushin}; Suite~4 Sturm-isolated exact spectra ($L=0..3$) confirming $\rho_L < r_*$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+All verification artifacts live in the public MIT repository \url{https://github.com/lluiseriksson/ising-strip-os-gap-v2} (tag \texttt{v1.0.0}) and are checked automatically by GitHub Actions CI via four deterministic commands:
+{\scriptsize
+\begin{verbatim}
+cd lean && lean -DwarningAsError=true -o IsingStripCore.olean IsingStripCore.lean
+LEAN_PATH=. lean -DwarningAsError=true -o IsingStripOS.olean IsingStripOS.lean
+LEAN_PATH=. lean -DwarningAsError=true AuditAxioms.lean
+python src/ast_zero_float_audit.py && pytest -W error -v tests/test_ising_strip.py
+\end{verbatim}
+}
+The Lean build requires zero Mathlib dependencies (importing only Lean~4.36.0's built-in \texttt{Init.Grind.Ring} and \texttt{Init.Grind.Ordered}), finishes in seconds, emits zero warnings, and confirms that all 35 audited theorems depend strictly on \texttt{[propext, Classical.choice, Quot.sound]}. The AST auditor confirms zero floating-point literals, zero \texttt{float()}/\texttt{complex()} calls, zero \texttt{.evalf()} calls, and zero numerical floating-point imports across \texttt{src/exact\_verify.py} and \texttt{tests/test\_ising\_strip.py}.
+
+\paragraph{Related Formalized Work.}
+Douglas, Hoback, Mei, and Nissim~\cite{Douglas2026QFT} formalized Glimm--Jaffe/OS axioms for the 4D Gaussian free field and initiated Lean~4 libraries for abstract reflection positivity and lattice gauge theory. Our work is complementary and narrower in physical scope: rather than abstract QFT axioms or Gaussian fields, it provides a completely self-contained, zero-Mathlib algebraic formalization and elementary finite-volume analytical proof for concrete interacting 2D Ising strips, including the exact Walsh--Hadamard dichotomy, constructive half-path quotient section, maximal abelian commutant, and universal Birkhoff--Hilbert tensorial wall.
+
+\section{Conclusion}
+\label{sec:conclusion}
+
+We have delivered a completely self-contained Version~2 reconstruction of \texttt{ARR-2026-3NE8S0F70089P8PF}: one scalar Dobrushin condition $2\tanh|\beta|+2\tanh|\gamma|\le\alpha<1$ yields a single positive mass lower bound chosen before the spatial width $L$ for the OS-reconstructed transfer operator of finite open anisotropic Ising strips, while the universal Birkhoff--Hilbert tensorial wall ($\Delta(S_L^{(w)})=4|\beta|(L+1)$ for every positive weight $w$) rigorously explains why naive standard-cone contraction fails as $L\to\infty$. All algebraic pillars are checked in 35 zero-Mathlib Lean~4.36.0 theorems and cross-verified in a 7-test zero-float exact rational/Sturm-interval Python/SymPy suite, with all analytical and physical scope limits stated transparently.
+
+\appendix
+\section{Inventory of Audited Zero-Mathlib Lean 4.36.0 Theorems}
+\label{app:lean}
+
+To allow complete independent audit of the formalization boundary directly from this manuscript, Table~\ref{tab:lean-inventory} lists all 35 audited declarations in \texttt{lean/AuditAxioms.lean} (namespace \texttt{IsingStrip}, over an arbitrary field \texttt{F} or linearly ordered field \texttt{F} via \texttt{Init.Grind.Ring} and \texttt{Init.Grind.Ordered}).
+
+\begin{table}[htbp]
+\centering
+\caption{All 35 audited Lean~4.36.0 theorem declarations in \lref{IsingStripCore.lean} (1--7) and \lref{IsingStripOS.lean} (8--35). All depend strictly on \lref{[propext, Classical.choice, Quot.sound]}.}
+\label{tab:lean-inventory}
+\smallskip
+\scriptsize
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{@{}rll@{}}
+\toprule
+\# & Declaration (\texttt{IsingStrip.*}) & Formalized Statement (Concise Signature) \\
+\midrule
+1 & \texttt{walshChar\_sq} & $\forall k,A,\sigma:\ \chi_A(\sigma)^2 = 1$ \\
+2 & \texttt{prodBondKernel\_symm} & $\forall c,s,k,\sigma,\tau:\ K_{c,s,k}(\sigma,\tau)=K_{c,s,k}(\tau,\sigma)$ \\
+3 & \texttt{prodBondKernel\_pos} & $|s|<c \implies K_{c,s,k}(\sigma,\tau)>0$ for all $k,\sigma,\tau$ \\
+4 & \texttt{prodBondKernel\_walsh\_expansion} & $K_{c,s,k}(\sigma,\tau)=\sum_A w_{c,s}(A)\chi_A(\sigma)\chi_A(\tau)$ for all $k\in\N$ \\
+5 & \texttt{prodBondKernel\_quad\_nonneg} & $c\ge 0\land s\ge 0 \implies \sum_{\sigma,\tau} u(\sigma)K_{c,s,k}(\sigma,\tau)u(\tau)\ge 0$ \\
+6 & \texttt{prodBondKernel\_neg\_witness\_exact} & $\sum_{\sigma,\tau}\sigma_0 K_{c,s,L+1}(\sigma,\tau)\tau_0 = 4s(4c)^L$ for all $L\in\N$ \\
+7 & \texttt{prodBondKernel\_neg\_witness\_lt\_zero} & $c>0\land s<0 \implies \sum_{\sigma,\tau}\sigma_0 K_{c,s,L+1}(\sigma,\tau)\tau_0 < 0$ \\
+\midrule
+8 & \texttt{siteReflPairing\_eq\_siteForm\_collapse} & $\langle H_1,H_2\rangle_{\site}^{\OS} = \langle C H_1, C H_2\rangle_{\site}$ \\
+9 & \texttt{siteReflPairing\_self\_nonneg} & $(\forall\sigma,\,w_\sigma\ge 0)\implies \langle H,H\rangle_{\site}^{\OS}\ge 0$ \\
+10 & \texttt{siteReflPairing\_null\_iff\_collapse\_zero} & $(\forall\sigma,\,w_\sigma>0)\implies (\langle H,H\rangle_{\site}^{\OS}=0 \iff C H = 0)$ \\
+11 & \texttt{collapse\_sectionMap\_right\_inv} & $(\forall\sigma,\,w^{\mathrm{half}}_{x_0,\sigma}\ne 0)\implies C(E_{x_0}u)=u$ \\
+12 & \texttt{sectionMap\_injective} & $E_{x_0}u = E_{x_0}v \implies u=v$ \\
+13 & \texttt{bondReflPairing\_eq\_bondForm\_collapse} & $\langle H_1,H_2\rangle_{\bond}^{\OS} = \langle C H_1, C H_2\rangle_{\bond}$ \\
+14 & \texttt{bondReflPairing\_gram\_nonneg} & $K\succeq 0 \implies \sum_{i,j} c_i c_j \langle H_i,H_j\rangle_{\bond}^{\OS}\ge 0$ \\
+15 & \texttt{transferOp\_forced\_unique} & $(\forall u,v,\langle u,Tv\rangle_{\site}=\langle u,v\rangle_{\bond}) \iff T = K D_w$ \\
+16 & \texttt{qDress\_isometry} & $\langle Q u, Q v\rangle_{\Eucl} = \langle u,v\rangle_{\site}$ for $w_\sigma = s_{w,\sigma}^2$ \\
+17 & \texttt{qDress\_intertwines\_transferOp} & $Q(T^{\OS}v) = S(Qv)$ \\
+18 & \texttt{qDress\_intertwines\_transferOp\_pow} & $Q((T^{\OS})^n v) = S^n(Qv)$ for all $n\in\N$ \\
+19 & \texttt{os\_multistep\_measure\_pairing} & $\langle u,(T^{\OS})^n v\rangle_{\site} = \langle Qu, S^n Qv\rangle_{\Eucl}$ \\
+\midrule
+20 & \texttt{crossRatio\_diag\_congruence\_inv} & $\operatorname{CR}(a_i K_{ij} b_j) = \operatorname{CR}(K)$ for all nonzero $a,b$ \\
+21 & \texttt{spin\_cross\_term\_bound} & $|(s_1-s_2)(t_1-t_2)|\le 4$ for $s_i,t_i\in\{\pm 1\}$ \\
+22 & \texttt{spin\_sum\_cross\_bound} & $|\sum_{j=0}^{k-1}(\sigma_j-\sigma'_j)(\tau_j-\tau'_j)|\le 4k$ \\
+23 & \texttt{antipodal\_cross\_attains\_max} & $\sum_{j=0}^{k-1}(1-(-1))(1-(-1)) = 4k$ \\
+24 & \texttt{birkhoffCoeff\_one\_sub\_bound} & $x\ge 0\land E\ge 1+2x \implies 1-\frac{E-1}{E+1}\le \frac{1}{1+x}$ \\
+25 & \texttt{birkhoff\_tensorial\_wall\_nogo} & $b>0\land c<k b(1-c)\land E\ge 1+2kb \implies \frac{E-1}{E+1}>c$ \\
+\midrule
+26 & \texttt{commutant\_diag\_eq\_diag} & $(\forall f,\, A D_f = D_f A) \iff (\forall i\ne j,\, A_{ij}=0)$ \\
+27 & \texttt{vacuum\_bulk\_invariance} & $\langle\Omega,v\rangle=0 \implies \langle\Omega, Tv\rangle=0$ \\
+28 & \texttt{projected\_pow\_identity} & $T^n v - \langle\Omega,v\rangle\Omega = (T-P_\Omega)^n(v-\langle\Omega,v\rangle\Omega)$ \\
+29 & \texttt{offdiag\_connected\_decay\_all\_n} & $(\langle u,T^n v\rangle-\langle u,\Omega\rangle\langle\Omega,v\rangle)^2 \le r^{2n}\|u\|^2\|v\|^2$ \\
+30 & \texttt{real\_connected\_decay\_all\_n} & $|\langle v,T^n v\rangle-\langle\Omega,v\rangle^2|\le \|v\|^2 r^n$ ($\forall n\in\N$) \\
+31 & \texttt{complex\_connected\_decay\_all\_n} & $|\langle z,T^n z\rangle_{\C}-|\langle\Omega,z\rangle_{\C}|^2|\le (\|u\|^2+\|w\|^2)r^n$ \\
+\midrule
+32 & \texttt{dobrushin\_single\_site\_tanh\_contraction} & $|a|\le 1\land |b|<1 \implies \frac{1}{2}|\frac{a+b}{1+ab}-\frac{a-b}{1-ab}|\le |b|$ \\
+33 & \texttt{dobrushin\_rate\_le\_alpha} & $0\le t_\beta,t_\gamma\land 2t_\beta+2t_\gamma\le\alpha<1 \implies 0\le\frac{2t_\beta}{1-2t_\gamma}\le\alpha$ \\
+34 & \texttt{nonvacuity\_witness\_tenth} & $0\le t_\beta,t_\gamma\le \frac{1}{10} \implies 2t_\beta+2t_\gamma\le\frac{2}{5}\land r_*\le\frac{1}{4}$ \\
+35 & \texttt{nonvacuity\_exact\_rational\_matrix\_benchmark} & $t_\beta=\frac{21}{221}, t_\gamma=\frac{34481}{354481}\Rightarrow r_*\le\frac{1}{4}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\bibliographystyle{plain}
+\bibliography{references}
+
+\end{document}

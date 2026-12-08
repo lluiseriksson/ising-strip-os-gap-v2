@@ -1,0 +1,5 @@
+# Verification Report — ARR-2026-3NE8S0F70089P8PF (v2)
+
+- **Lean 4.36.0 (Zero-Mathlib):** 35 audited theorems across `lean/IsingStripCore.lean` (7 theorems) and `lean/IsingStripOS.lean` (28 theorems), compiled with `-DwarningAsError=true`, zero warnings, zero `sorry`, zero `native_decide`, all axioms strictly within `[propext, Classical.choice, Quot.sound]`.
+- **AST Zero-Float Exact Python/SymPy Suite:** `src/ast_zero_float_audit.py` passes with 0 violations; `pytest -W error -v tests/test_ising_strip.py` passes 7/7 tests covering Walsh-Hadamard diagonalization, full-strip multi-step OS collapse/quotient/intertwining, exhaustive Birkhoff cross-ratio invariance (up to 4096 quadruples), exact Sturm-isolated strip transfer spectra (`L = 0..3`), symbolic maximal abelian commutant, factor-2-free complex connected decay, and 6-point Taylor-certified rational Dobrushin mass bounds.
+- **PDF Presentation & Hygiene:** Stamped Page-1 AIRR.SCIENCE vertical left-margin banner passes `check_pdf_presentation.py` with 0 errors and zero forbidden references.
